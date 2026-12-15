@@ -4112,7 +4112,7 @@
            above it. Applies to all buys already set. -->
       <div>
         <h3>Entry gates</h3>
-        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. On the RSI the chevron tip sits on the actual RSI bottom or top at or near that candle — gold up at the real RSI low, purple down at the real RSI high — never clamped to the 30/70 lines. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
+        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
       </div>
       <div>
         <h3>Sizing now</h3>
@@ -11414,7 +11414,9 @@ function clearStalePaneTwins(){
    there is no candle set to fit yet. */
 /* The locked full-chart invariant (Allan, Dec 14, CVX 4H):
    on the resting fit the visible candle range fills at
-   least 90% of the price scale. Given the candle range
+   least 94% of the price scale (Dec 15 BTC lock: the
+   screenshot's ~76% fill with a big empty bottom band
+   must fail this guard and refit, never pass). Given the candle range
    [cLo,cHi] and a proposed scale [lo,hi] (live-price pad,
    signal retest pad), shrink any excess expansion back
    toward the candle range — proportionally on both sides,
@@ -11425,7 +11427,7 @@ function clearStalePaneTwins(){
 function restingFitGuard(cLo,cHi,lo,hi){
   var range=cHi-cLo;
   if(!(range>0)||!(hi>lo)) return [lo,hi];
-  var excess=(hi-lo)-range/0.90;
+  var excess=(hi-lo)-range/0.94;
   if(excess<=0) return [lo,hi];
   var below=Math.max(0,cLo-lo), above=Math.max(0,hi-cHi), tot=below+above;
   if(tot<=0) return [cLo,cHi];
@@ -11508,7 +11510,7 @@ function fitFullWindow(){
       i0=Math.max(0,pi0); kLo=Math.min(kLo,Math.max(0,mk.k-pad));
     }
   });
-  panel._userWin=false; panel._priceScale=false;
+  panel._userWin=false; panel._priceScale=false; panel._autoPrice=false;
   for(var k=kLo;k<n;k++){
     if(cs[k].l<lo) lo=cs[k].l;
     if(cs[k].h>hi) hi=cs[k].h;
@@ -11534,13 +11536,13 @@ function fitFullWindow(){
      resting fit and is never touched by this guard. */
   var cLo=lo, cHi=hi, cRange=cHi-cLo;
   if(cRange>0){
-    if(panel.profile.price<lo&&panel.profile.price>=lo-cRange*0.05) lo=panel.profile.price;
-    if(panel.profile.price>hi&&panel.profile.price<=hi+cRange*0.05) hi=panel.profile.price;
+    if(panel.profile.price<lo&&panel.profile.price>=lo-cRange*0.01) lo=panel.profile.price;
+    if(panel.profile.price>hi&&panel.profile.price<=hi+cRange*0.01) hi=panel.profile.price;
   }
   if(hi>lo) picks.forEach(function(mk){
     if(gridSlot(cs,mk.k)<i0) return; /* outside the fit: no price push-out */
-    if(mk.kind==="bottom") lo=Math.min(lo,mk.price-(hi-lo)*0.05);
-    else hi=Math.max(hi,mk.price+(hi-lo)*0.05);
+    if(mk.kind==="bottom") lo=Math.min(lo,mk.price-cRange*0.01);
+    else hi=Math.max(hi,mk.price+cRange*0.01);
   });
   if(cRange>0){
     var guarded=restingFitGuard(cLo,cHi,lo,hi);
@@ -11631,7 +11633,7 @@ function syncLockBtn(){
 }
 function commitZoom(keepPaneTime){
   if(!panel) return;
-  cancelSettle(); panel._fit=false; panel._userWin=true;
+  cancelSettle(); panel._fit=false; panel._userWin=true; panel._autoPrice=false;
   panel.zoom=panel.win&&panel.profile?(panel.profile.hi-panel.profile.lo)/(panel.win.hi-panel.win.lo):1;
   /* A price-axis scale moves no candle in time, so a VOL / RSI
      time window Allan set on the pane itself stands. */
@@ -13023,7 +13025,7 @@ function wirePanel(container){
       if(!panel||panel.locked||!dxPx) return;
       var cv=rsiCanvas(); if(!cv) return;
       var n=drawnCount(); if(!n) return;
-      cancelSettle(); panel._panning=true; panel._userWin=true; panel._fit=false;
+      cancelSettle(); panel._panning=true; /* pane pan only: never marks the CHART window as Allan-set (Dec 15 BTC full-chart lock) */
       var base=panel.rsiTwin||panel.twin;
       var span=base?(base.i1-base.i0):n, bi0=base?base.i0:0;
       var r=cv.getBoundingClientRect(), fw=(panel._fw>0)?panel._fw:Math.max(1,r.width-(panel._axisW||64));
@@ -13364,7 +13366,7 @@ function wirePanel(container){
       if(!panel||panel.locked||!dxPx) return;
       var cv=volCanvas(); if(!cv) return;
       var n=drawnCount(); if(!n) return;
-      cancelSettle(); panel._panning=true; panel._userWin=true; panel._fit=false;
+      cancelSettle(); panel._panning=true; /* pane pan only: never marks the CHART window as Allan-set (Dec 15 BTC full-chart lock) */
       var base=panel.volTwin||panel.twin;
       var span=base?(base.i1-base.i0):n, bi0=base?base.i0:0;
       var r=cv.getBoundingClientRect(), fw=(panel._fw>0)?panel._fw:Math.max(1,r.width-(panel._axisW||64));
@@ -14325,7 +14327,8 @@ function wirePanel(container){
   function pointerPrice(clientY){
     if(!panel||panel._vlo==null||panel._vhi==null) return null;
     var r=wrap.getBoundingClientRect(), H=r.height-CHART_TIME_AXIS_H;
-    var frac=1-((clientY-r.top)-11)/Math.max(1,H-22);
+    var pT=panel._padTop!=null?panel._padTop:4, pB=panel._padBot!=null?panel._padBot:4;
+    var frac=1-((clientY-r.top)-pT)/Math.max(1,H-pT-pB);
     frac=Math.max(0,Math.min(1,frac));
     return panel._vlo+frac*(panel._vhi-panel._vlo);
   }
@@ -14350,7 +14353,7 @@ function wirePanel(container){
     if(price==null||!isFinite(price)) return;
     if(panel.tapPrice!=null&&panel._vlo!=null&&panel._vhi!=null){
       var H=r.height-CHART_TIME_AXIS_H;
-      function yScr(p){ return (H-11)-((p-panel._vlo)/(panel._vhi-panel._vlo))*(H-22); }
+      function yScr(p){ var pT2=panel._padTop!=null?panel._padTop:4,pB2=panel._padBot!=null?panel._padBot:4; return (H-pB2)-((p-panel._vlo)/(panel._vhi-panel._vlo))*(H-pT2-pB2); }
       if(Math.abs(yScr(price)-yScr(panel.tapPrice))<=12){
         panel.tapPrice=null; panel.tapSlot=null;
         drawField();
@@ -14382,7 +14385,8 @@ function wirePanel(container){
   function tapGrab(clientX,clientY){
     if(!panel||panel.tapPrice==null||panel._vlo==null||panel._vhi==null) return false;
     var r=wrap.getBoundingClientRect(), H=r.height-CHART_TIME_AXIS_H;
-    var y=(H-11)-((panel.tapPrice-panel._vlo)/(panel._vhi-panel._vlo))*(H-22);
+    var pT3=panel._padTop!=null?panel._padTop:4,pB3=panel._padBot!=null?panel._padBot:4;
+    var y=(H-pB3)-((panel.tapPrice-panel._vlo)/(panel._vhi-panel._vlo))*(H-pT3-pB3);
     return Math.abs((clientY-r.top)-y)<=14;
   }
   /* No tap-away dismissal: the tap price is locked to the chart
@@ -14463,7 +14467,7 @@ function wirePanel(container){
       if(vHi>vLo){
         var wSpan=panel.win.hi-panel.win.lo;
         var overlap=Math.min(panel.win.hi,vHi)-Math.max(panel.win.lo,vLo);
-        if(overlap<wSpan*0.25){ panel.win={lo:vLo,hi:vHi}; panel._priceScale=false; }
+        if(overlap<wSpan*0.25){ panel.win={lo:vLo,hi:vHi}; panel._priceScale=false; panel._autoPrice=true; }
       }
     }
     syncZoomKeep();
@@ -14491,11 +14495,11 @@ function wirePanel(container){
      inside it without moving it. */
   function panWin(dyPx,defer){
     if(!panel||!panel.profile||panel.locked||!dyPx) return;
-    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true;
+    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true; panel._autoPrice=false;
     var p=panel.profile, range=p.hi-p.lo;
     var span=panel.win?(panel.win.hi-panel.win.lo):range; /* a price-axis-scaled span pans at its own scale, never shrunk back to the range */
     var r=wrap.getBoundingClientRect(), H=r.height-CHART_TIME_AXIS_H;
-    var lo=(panel.win?panel.win.lo:p.lo)+dyPx*span/Math.max(1,H-22);
+    var lo=(panel.win?panel.win.lo:p.lo)+dyPx*span/Math.max(1,H-(panel._padTop!=null?panel._padTop:4)-(panel._padBot!=null?panel._padBot:4));
     /* Free travel past the price range, staying where
        released, up to panSlack(span) beyond either edge —
        bounded by the FULL fetched history's range, not the
@@ -14602,9 +14606,10 @@ function wirePanel(container){
     var fw=panel._fw!=null?panel._fw:Math.max(1,r.width-(panel._axisW||64));
     var ti0=panel._ti0!=null?panel._ti0:0, ti1=panel._ti1!=null?panel._ti1:gridSpan(cs);
     var vlo=panel._vlo, vhi=panel._vhi;
-    var slotW=fw/Math.max(1,ti1-ti0), padY=11;
+    var slotW=fw/Math.max(1,ti1-ti0);
+    var pT4=panel._padTop!=null?panel._padTop:4, pB4=panel._padBot!=null?panel._padBot:4;
     function X(t){ return candleColX((slotAtTime(cs,t)-ti0)*slotW); }
-    function Y(p){ return (H-padY)-((p-vlo)/(vhi-vlo))*(H-2*padY); }
+    function Y(p){ return (H-pB4)-((p-vlo)/(vhi-vlo))*(H-pT4-pB4); }
     function dSeg(x1,y1,x2,y2){
       var dx=x2-x1, dy=y2-y1, len2=dx*dx+dy*dy, tt=0;
       if(len2>0) tt=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/len2));
@@ -15658,9 +15663,18 @@ function loadCandles(){
     panel._candlesTf=tf;
     var seriesId=tf+"|"+(isSnap?"snap":"live");
     var viewHeld=panelViewHeld();
+    /* Chart-held vs pane-only hold (Dec 15 BTC full-chart
+       lock): an RSI/VOL/Gate value or time zoom alone is
+       not a chart view Allan set, so it must never block
+       the resting full fill or stamp _userWin on the
+       chart across a snapshot<->live flip. Only a chart
+       pan/zoom, price-axis scale, drawing or the padlock
+       holds the chart window. */
+    var chartHeld=!!(panel._userWin||panel._panning||panel.drawPress||panel.drawPend
+      ||panel.drawTool||panel._priceScale);
     if(panel._seriesId!==seriesId){
       panel._seriesId=seriesId;
-      if(!panel.locked&&viewHeld&&(!panel._fit||fitFullWindow())){
+      if(!panel.locked&&chartHeld&&(!panel._fit||fitFullWindow())){
         /* Snapshot<->live flip under a view Allan set — or is
            setting right now, drawing included (Dec 14, pushed
            out mid-move): the flip is a refresh, not a fresh
@@ -15675,11 +15689,13 @@ function loadCandles(){
         panel._fit=false; panel._userWin=true;
         syncZoomKeep(); syncRsiZoomKeep(); syncVolZoomKeep();
       } else if(!panel.locked){
-        panel._fit=true; panel.zoom=1; panel._userWin=false;
+        panel._fit=true; panel.zoom=1; panel._userWin=false; panel._autoPrice=false;
         panel.win=null; panel.twin=null;
-        panel.rsiWin=null; panel.rsiTwin=null; panel._rsiScale=false; panel._rsiTwinOwn=false;
-        panel.volWin=null; panel.volTwin=null; panel._volScale=false; panel._volTwinOwn=false;
-        panel.gateWin={}; panel._gateScale={};
+        /* Pane VALUE zooms survive a flip that only re-fits
+           the chart; pane time windows hand back to the
+           chart so every pane stays registered. */
+        panel.rsiTwin=null; panel._rsiTwinOwn=false;
+        panel.volTwin=null; panel._volTwinOwn=false;
         syncZoomKeep(); syncRsiZoomKeep(); syncVolZoomKeep();
       }
     }
@@ -15743,7 +15759,7 @@ function loadCandles(){
        count-based fit stretch the latest candles edge to
        edge, first visible candle on the left edge. A window
        Allan set inside the data converts and stands. */
-    if(twinT&&!panel.locked&&!viewHeld&&raw.length>=2
+    if(twinT&&!panel.locked&&!chartHeld&&raw.length>=2
        &&((twinT.t0<raw[0].t-csStep(raw)*0.5&&twinT.t1>=raw[raw.length-1].t)
           ||twinT.t0<raw[0].t-(twinT.t1-twinT.t0)*0.3
           ||twinT.t1>raw[raw.length-1].t+csStep(raw)+(twinT.t1-twinT.t0)*0.3)){
@@ -15758,7 +15774,7 @@ function loadCandles(){
        clamps to the panSlack overlap bound — span and price
        window kept — instead of snapping back to the fit.
        Only a leftover window nobody set drops here. */
-    if(staleWin(twinT)&&!viewHeld){
+    if(staleWin(twinT)&&!chartHeld){
       twinT=null;
       if(!panel.locked){ panel._fit=true; panel.zoom=1; panel.win=null; panel.twin=null; syncZoomKeep(); followChartTime(); }
     }
@@ -17003,35 +17019,52 @@ function pickSignalCandle(cs,m){
   if(!(isFinite(tol)&&tol>=0)) tol=0.05;
   var ts=Number(m.ts_ms);
   if(!(isFinite(ts)&&ts>0)) ts=m.utc?Date.parse(m.utc):NaN;
-  var pick=-1;
+  var stamped=m.stamped_utc?Date.parse(m.stamped_utc):NaN;
+  var pick=-1, anchored=false;
   if(isFinite(ts)&&ts>0){
-    for(var k=0;k<cs.length;k++){
-      var step=(k+1<cs.length)?(cs[k+1].t-cs[k].t):(k>0?cs[k].t-cs[k-1].t:0);
-      if(ts>=cs[k].t&&(!step||ts<cs[k].t+step)){
-        var slack=price*tol/100;
-        if(price>=cs[k].l-slack&&price<=cs[k].h+slack) pick=k;
-        break;
-      }
+    /* Marker timestamp is authoritative (Allan, Dec 15,
+       BTC: "signal on chart is off, rsi signal is off").
+       The chevron anchors to the exact candle containing
+       the marker ts, floored to the chart timeframe bucket
+       [candle.t, candle.t+step), and draws at that
+       candle's actual low/high — never snapped by price
+       proximity to an earlier/later candle with a similar
+       wick, and never vetoed into a legacy price match
+       because this venue's bucket range sits a hair off
+       the stamped marker price. A ts in a source gap or
+       outside the fetched set picks nothing: no chevron
+       is relocated onto a different candle. */
+    anchored=true;
+    var step=csStep(cs);
+    if(step>0) for(var k=0;k<cs.length;k++){
+      if(cs[k].t>ts) break;
+      if(ts<cs[k].t+step){ pick=k; break; }
     }
   }else{
     var afterTs=Number(m.after_ts_ms);
     if(isFinite(afterTs)&&afterTs>0){
       /* Legacy marker with the washout time but no retest
-         time: the retest printed after the washout, so the
-         FIRST candle starting after after_ts_ms whose wick
-         extreme matches the marker price within tolerance
-         is the retest candle — never the washout candle
-         itself, never a closest guess. No such candle, no
-         dot. */
+         time: the FIRST candle after after_ts_ms whose
+         wick extreme matches within tolerance, bounded by
+         the stamp time — the retest printed before the
+         marker was stamped, so a later revisit of the
+         same price can never relocate the chevron hours
+         forward (Dec 15 BTC legacy markers). */
       for(var j=0;j<cs.length;j++){
         if(!(cs[j].t>afterTs)) continue;
+        if(isFinite(stamped)&&cs[j].t>stamped) break;
         var ext=kind==="bottom"?cs[j].l:cs[j].h;
         if(!(isFinite(ext)&&ext>0)) continue;
         if(Math.abs(ext-price)/price*100<=tol){ pick=j; break; }
       }
     }else{
+      /* No timestamp at all: closest wick within tolerance
+         among candles at or before the stamp only, so the
+         pick can never drift onto a later candle that
+         revisits the level. */
       var best=Infinity;
       for(var j2=0;j2<cs.length;j2++){
+        if(isFinite(stamped)&&cs[j2].t>stamped) break;
         var ext2=kind==="bottom"?cs[j2].l:cs[j2].h;
         if(!(isFinite(ext2)&&ext2>0)) continue;
         var d=Math.abs(ext2-price)/price*100;
@@ -17041,8 +17074,10 @@ function pickSignalCandle(cs,m){
   }
   if(pick<0) return null;
   return {kind:kind,price:(kind==="bottom"?cs[pick].l:cs[pick].h),k:pick,
-    current:m.current===true,key:kind+"|"+price+"|"+(isFinite(ts)?ts:"")};
+    current:m.current===true,anchored:anchored,ts:anchored?ts:null,markerPrice:price,
+    key:kind+"|"+price+"|"+(anchored?ts:"")};
 }
+if(typeof window!=="undefined") window.__wanPickSignalCandle=pickSignalCandle;
 function signalMarkerPicks(cs){
   var picks=[];
   if(!panel||!cs||cs.length<2) return picks;
@@ -17125,8 +17160,8 @@ function signalChevronPicks(cs){
    and never a top chevron on a lower high price has
    already broken through (ANT rule). The chart picks
    this list once (panel._sigChevDrawn) and the RSI pane
-   draws the SAME list at those candles (snapped to the
-   nearby RSI extreme), so both panes mark the same
+   draws the SAME list at those exact candles, tip on
+   each candle's actual RSI value, so both panes mark the same
    confirmed signal. Selection NEVER excludes a pick for
    stacking against the Avg/entry chevron (Allan, Dec 14
    night, INTC "No rsi signal,check for updates on
@@ -17188,8 +17223,17 @@ function majorSignalPicks(picks,cs,view){
      its exact retest candle. */
   var out=[];
   ["bottom","top"].forEach(function(kind){
-    var cands=candByKind[kind];
-    if(!cands.length) return;
+    var allCands=candByKind[kind];
+    if(!allCands.length) return;
+    /* A live position/order marker, else a timestamp-
+       anchored marker, outranks a legacy price-matched
+       one (Dec 15 BTC): a stale legacy pick whose wick
+       happens to sit lower/higher can never steal the
+       chevron from the exact marker-ts candle. Within
+       the winning pool the extreme pick below stands. */
+    var cands=allCands.filter(function(p){ return p.current; });
+    if(!cands.length) cands=allCands.filter(function(p){ return p.anchored; });
+    if(!cands.length) cands=allCands;
     cands.sort(function(a,b){
       return (kind==="bottom"?a.price-b.price:b.price-a.price)
         ||((b.current?1:0)-(a.current?1:0))
@@ -17213,8 +17257,8 @@ function majorSignalPicks(picks,cs,view){
    to it ON THE PRICE CHART ONLY: one marker there, the
    Avg chevron stays. The pick itself remains in the
    shared majorSignalPicks list (panel._sigChevDrawn), so
-   drawRsi still mirrors it at the same candle, snapped
-   to the nearby actual RSI extreme — gold up for a
+   drawRsi still mirrors it at the same candle, tip on
+   that candle's actual RSI value — gold up for a
    bottom, purple down for a top, same CHEV size. Pure
    function, exposed with majorSignalPicks as
    window.__wanSigChevChartPicks /
@@ -17481,15 +17525,28 @@ function drawField(){
   /* Draw-time resting guard (Dec 14 CVX 4H lock): whatever
      path produced the scale — fit, signal expansion, a
      leftover profile-range window — if this is the resting
-     view (not locked, not panning, no chart window Allan
-     set himself) and the candles actually in the time
-     window would fill under 90% of the plot height or
-     leave over 15% empty band above or below, fall back
+     view (not locked, not panning, no explicit price
+     window Allan set himself) and the candles actually
+     in the time window would fill under 92% of the price
+     scale or leave over 12% empty band above or below,
+     fall back
      to the plain visible-candle range (2% pad) for this
      draw and re-assert the fit, so the full chart cannot
      silently regress on any timeframe. Allan's own pan /
      price-axis scale stands untouched, no snap-back. */
-  if(!panel.locked&&!panel._panning&&!panel._userWin&&!panel._priceScale
+  /* The guard also covers a time window Allan slid with
+     NO explicit price window (panel.win null, scale still
+     the last-100 profile range) or an auto price scale:
+     the price axis then autoscales to the visible
+     candles — heatmap/profile range, cluster tags and
+     order-block bands clip to that scale and can never
+     squeeze the candles into part of the pane (Dec 15
+     BTC: axis to $43,794 under a $44,418 low, big empty
+     bottom band). His time pan stands untouched; only
+     an explicit price pan / axis scale / pinch / lock
+     holds the price window. */
+  if(!panel.locked&&!panel._panning&&!panel._priceScale
+     &&(!panel._userWin||!panel.win||panel._autoPrice)
      &&panel.candles&&panel.candles.length>=2){
     var gti0=panel.twin?panel.twin.i0:0, gti1=panel.twin?panel.twin.i1:gridSpan(panel.candles);
     var gvLo=Infinity, gvHi=-Infinity, gvFirst=Infinity, gvLast=-Infinity;
@@ -17506,7 +17563,7 @@ function drawField(){
        last) is a leftover, never the full fill — pull the
        empty edge in to the candle so candles/VOL/RSI start
        at the left edge and end at the right. */
-    if(panel.twin&&gvLast>gvFirst&&gti1>gti0){
+    if(panel.twin&&!panel._userWin&&gvLast>gvFirst&&gti1>gti0){
       var gSpan=gti1-gti0, gNi0=gti0, gNi1=gti1;
       if(gvFirst-0.5-gti0>gSpan*0.15) gNi0=gvFirst-0.5;
       if(gti1-(gvLast+0.5)>gSpan*0.15) gNi1=gvLast+0.5;
@@ -17519,10 +17576,12 @@ function drawField(){
       var gFill=(gvHi-gvLo)/(zhi-zlo);
       var gBandTop=(zhi-gvHi)/(zhi-zlo), gBandBot=(gvLo-zlo)/(zhi-zlo);
       panel._fitFill=gFill;
-      if(gFill<0.90||gBandTop>0.15||gBandBot>0.15){
-        var gPad=(gvHi-gvLo)*0.02;
+      if(gFill<0.92||gBandTop>0.12||gBandBot>0.12){
+        var gPad=(gvHi-gvLo)*0.01;
         zlo=gvLo-gPad; zhi=gvHi+gPad;
-        panel.win={lo:zlo,hi:zhi}; panel._fit=true; panel._fitGuardTripped=true;
+        panel.win={lo:zlo,hi:zhi};
+        if(panel._userWin) panel._autoPrice=true; else panel._fit=true;
+        panel._fitGuardTripped=true;
         panel._fitFill=(gvHi-gvLo)/(zhi-zlo);
       }
     }
@@ -17610,12 +17669,26 @@ function drawField(){
   function xC(k){ return candleColX((gridSlot(panel.candles,k)-ti0)*slotW); }
   function xL(k){ return candleColX((gridSlot(panel.candles,k)-0.5-ti0)*slotW); }
   panel._ti0=ti0; panel._ti1=ti1;
-  /* Vertical padding inside the field: the highest and lowest visible
-     prices map 11px in from the edges, so the top/bottom range labels,
-     the price line and every tag sit fully inside the panel — nothing
-     is clipped at the top or bottom edge. */
-  var padY=11;
-  function yOf(price){ return (H-padY)-((price-zlo)/(zhi-zlo))*(H-2*padY); }
+  /* Vertical padding inside the field (Dec 15 full-chart
+     lock): 4px top/bottom so the visible candles fill
+     >=90% of the pane height in pixels, not just on the
+     price scale — the old 11px both sides capped pixel
+     fill near 83% on the phone. The one exception is
+     chevron room: a confirmed bottom/top chevron in view
+     reserves 13px on its side so its tip sits exactly on
+     the marker candle's low/high with the whole chevron
+     inside the pane. Published as panel._padTop/_padBot
+     so pointerPrice/tap/pan inverses map identically. */
+  var padTop=4, padBot=4;
+  if(panel.candles&&panel.candles.length>=2){
+    signalChevronPicks(panel.candles).picks.forEach(function(mk){
+      var g=gridSlot(panel.candles,mk.k);
+      if(g<ti0||g>ti1||mk.price<zlo||mk.price>zhi) return;
+      if(mk.kind==="bottom") padBot=13; else padTop=13;
+    });
+  }
+  panel._padTop=padTop; panel._padBot=padBot;
+  function yOf(price){ return (H-padBot)-((price-zlo)/(zhi-zlo))*(H-padTop-padBot); }
   var priceY=yOf(p.price);
   ctx.fillStyle=panel.chartBg||"#070a16"; ctx.fillRect(0,0,W,frameH);
   var pal={stops:activeStops(panel.palette)}, cs=panel.candles, colW=slotW;
@@ -17695,12 +17768,31 @@ function drawField(){
     else{ for(xx=fw;xx>0;xx-=xStep) xs.push(xx); xs.push(0); }
     for(var k=0;k<xs.length;k++){ var y=yBase+waveOff(xs[k],amp,ph); if(k===0) ctx.moveTo(xs[k],y); else ctx.lineTo(xs[k],y); }
   }
+  /* Full-chart heatmap (Allan, Dec 15, BTC: "Heat map top
+     half gone restore full chart heatmap"): heat rows tile
+     the WHOLE price pane top to bottom behind the candles
+     on the candle-driven scale — the profile range never
+     expands that scale, rows map/clip onto it, the edge
+     rows stretch over the small resting pad so no strip
+     is left bare, and a weak level under the Hide-below
+     threshold still draws its palette colour dimmed
+     instead of near-invisible, so the top half can never
+     read as missing heat. Heavy levels keep their full
+     buying/selling colours above and below price alike.
+     panel._heatCover records the covered fraction of the
+     pane height for verification. */
+  var heatCovPx=0, heatTopHalf=false, heatBotHalf=false;
   for(var i=0;i<N;i++){
     /* Each band is drawn where its price level falls in the visible
        window (the same mapping as the price line), so bands stretch
        as you zoom in; a band wholly outside the window is skipped. */
-    var b=p.bins[i], yTop=yOf(b.hi), yBot=yOf(b.lo), rowH=yBot-yTop;
+    var b=p.bins[i], yTop=yOf(b.hi), yBot=yOf(b.lo);
     if(yBot<-0.5||yTop>H+0.5) continue;
+    if(i===0&&yBot<H&&yBot>H*0.88) yBot=H;       /* bottom edge row over the resting pad */
+    if(i===N-1&&yTop>0&&yTop<H*0.12) yTop=0;     /* top edge row over the resting pad */
+    var rowH=yBot-yTop;
+    var cy0=Math.max(0,yTop), cy1=Math.min(H,yBot);
+    if(cy1>cy0){ heatCovPx+=cy1-cy0; if(cy0<H/2) heatTopHalf=true; if(cy1>H/2) heatBotHalf=true; }
     var inten=p.maxV?Math.pow(b.vol/p.maxV,1/panel.contrast):0;
     if(panel.view==="heat"){
       var hidden=b.vol/p.maxV<panel.hideBelow;
@@ -17708,12 +17800,19 @@ function drawField(){
       var wtt=Math.max(0,Math.min(1,(0.06+0.94*inten)*wob));
       var amp=Math.min(Math.max(rowH*0.85,1.2),0.7+2.8*inten);
       var ph=waveT*0.0016+i*0.42;
+      /* Gap-free base row first, wave ribbon over it: the
+         undulating edges can never leave bare stripes
+         between levels, and a hidden weak level keeps a
+         dimmed palette floor (full heatmap, Dec 15). */
+      ctx.fillStyle=lerpColor(pal.stops,wtt);
+      ctx.globalAlpha=hidden?0.55:1;
+      ctx.fillRect(0,yTop,fw,rowH+0.5);
       ctx.beginPath();
       waveEdge(yTop,amp,ph,false);
       waveEdge(yBot,amp,ph,true);
       ctx.closePath();
-      ctx.fillStyle=hidden?"rgba(255,255,255,0.015)":lerpColor(pal.stops,wtt);
       ctx.fill();
+      ctx.globalAlpha=1;
       if(!hidden&&inten>0.45){
         /* the electric crest thread on the heavy levels: a bright
            line riding the wave's top edge */
@@ -17737,10 +17836,12 @@ function drawField(){
       var bsB=hexToRgb(panel.bsBuy||"#9fe870"), bsS=hexToRgb(panel.bsSell||"#ffb26b"), bgR=hexToRgb(panel.chartBg||"#070a16");
       ctx.fillStyle="rgba("+bsB[0]+","+bsB[1]+","+bsB[2]+","+(0.08+0.85*bi)+")"; ctx.fillRect(0,yTop,bw*share,rowH+0.5);
       ctx.fillStyle="rgba("+bsS[0]+","+bsS[1]+","+bsS[2]+","+(0.08+0.85*si)+")"; ctx.fillRect(bw*share,yTop,bw*(1-share),rowH+0.5);
-      if(b.vol/p.maxV<panel.hideBelow){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.82)"; ctx.fillRect(0,yTop,fw,rowH+0.5); }
+      if(b.vol/p.maxV<panel.hideBelow){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.45)"; ctx.fillRect(0,yTop,fw,rowH+0.5); } /* dimmed, never erased: full-pane heat (Dec 15) */
     }
     if(panel.view!=="heat"&&b===p.poc&&rowH>3){ ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.strokeRect(0.7,yTop+0.7,fw-1.4,rowH-1.4); }
   }
+  panel._heatCover=H>0?Math.min(1,heatCovPx/H):0;
+  panel._heatTopHalf=heatTopHalf; panel._heatBotHalf=heatBotHalf;
   /* soft glow on the zones that matter — the heaviest level (the
      POC) and the heaviest clusters above and below the price, the
      biggest estimated liquidation pools (the same levels the $
@@ -19119,7 +19220,7 @@ function drawField(){
   ctx.font='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
   ctx.textAlign="left";
   for(var g=0;g<=4;g++){
-    var pr=zlo+(zhi-zlo)*g/4, ly2=yOf(pr), covered=false;
+    var pr=zlo+(zhi-zlo)*g/4, ly2=Math.max(7,Math.min(H-7,yOf(pr))), covered=false;
     for(var tr=0;tr<tagRects.length;tr++){
       if(ly2+7>tagRects[tr][0]-1&&ly2-7<tagRects[tr][1]+1){ covered=true; break; }
     }
@@ -19225,11 +19326,11 @@ function drawField(){
       ctx.fillStyle=col; ctx.strokeStyle=col; ctx.lineWidth=1.2;
       ctx.beginPath();
       if(mk.kind==="bottom"){
-        var apexB=by+2, baseB=apexB+CHEV_H;
+        var apexB=by, baseB=apexB+CHEV_H; /* tip exactly on the marker candle's low */
         if(baseB>H-1){ baseB=H-1; apexB=baseB-CHEV_H; }
         ctx.moveTo(bx,apexB); ctx.lineTo(bx-CHEV_HALF,baseB); ctx.lineTo(bx+CHEV_HALF,baseB);
       }else{
-        var apexT=by-2, baseT=apexT-CHEV_H;
+        var apexT=by, baseT=apexT-CHEV_H; /* tip exactly on the marker candle's high */
         if(baseT<1){ baseT=1; apexT=baseT+CHEV_H; }
         ctx.moveTo(bx,apexT); ctx.lineTo(bx-CHEV_HALF,baseT); ctx.lineTo(bx+CHEV_HALF,baseT);
       }
@@ -19591,7 +19692,7 @@ function drawRsi(){
      the line (Allan, Dec 14). */
   function drawRsiChevron(kind,k,v){
     var x=xC(k), y=yOf(v);
-    if(x<0||x>fw||y<0||y>H) return;
+    if(x<dx||x>dx+fw||y<0||y>H) return;
     /* Actual RSI bottom / top (Allan, Dec 14: "Rsi chart
        should show the actual bottom and top, add top chevron
        in purple"): the chevron TIP sits exactly on the real
@@ -19618,59 +19719,31 @@ function drawRsi(){
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  /* Snap a signal pick to the ACTUAL RSI swing extreme near
-     its candle: the price retest low/high candle and the RSI
-     trough/peak are often a few candles apart, and the RSI
-     chevron belongs on the RSI's own bottom/top, tip exact.
-     Search window is ~25 minutes of candles each side
-     (clamped 2..25, same clock as the retest taps), closed
-     candles only, real RSI values only. */
-  var rsiStepMs=0;
-  (function(){
-    var diffs=[];
-    for(var i=1;i<all.length;i++){ var d=all[i].t-all[i-1].t; if(d>0&&isFinite(d)) diffs.push(d); }
-    if(diffs.length){ diffs.sort(function(a,b){ return a-b; }); rsiStepMs=diffs[Math.floor(diffs.length/2)]; }
-  })();
-  var snapW=rsiStepMs>0?Math.max(2,Math.min(25,Math.round(25*60000/rsiStepMs))):5;
-  function snapRsiExtreme(kind,k){
-    var bestK=-1, bestV=kind==="bottom"?Infinity:-Infinity;
-    for(var j=Math.max(0,k-snapW);j<=Math.min(nC-1,k+snapW);j++){
-      var v=rsi[off+j]; if(v==null) continue;
-      if(!rsiDotClosed(all,off+j)) continue;
-      var x=xC(j); if(x<dx||x>dx+fw) continue;
-      if(kind==="bottom"?v<bestV:v>bestV){ bestV=v; bestK=j; }
-    }
-    return bestK>=0?{k:bestK,v:bestV}:null;
-  }
-  /* Confirmed signal markers only, at most 1+1, no
-     swing fallback (Allan, Dec 14 night, CVX): the SAME
-     list the chart picked this pass (panel._sigChevDrawn
-     — confirmed bottom/top markers only),
-     each snapped to the actual RSI low/high at or near
-     that candle, so the RSI marks the same low/top as
-     the chart. Later retest taps and minor RSI zigzag
-     swings wear no chevron here. The fallback
-     re-pick only runs if drawRsi is ever called without
-     a chart pass ahead of it. */
+  /* Same candle, same x (Allan, Dec 15, BTC: "rsi signal
+     is off"): the RSI chevron sits at the exact marker
+     candle the chart chevron sits on, tip on that
+     candle's actual RSI value — never snapped sideways
+     to a nearby RSI extreme, which shifted the signal
+     off its candle. No RSI value at that candle (warm-up)
+     means no RSI chevron there, never a shifted one.
+     Confirmed markers only, at most 1+1, no swing
+     fallback: the SAME list the chart picked this pass
+     (panel._sigChevDrawn). The fallback re-pick only runs
+     if drawRsi is ever called without a chart pass. */
   var majorPicks=Array.isArray(panel._sigChevDrawn)?panel._sigChevDrawn
     :majorSignalPicks(signalChevronPicks(all).picks.filter(function(mk){
         var x=xC(mk.k); return x>=dx&&x<=dx+fw;
       }),all,{ti0:ti0,ti1:ti1,zlo:panel._vlo,zhi:panel._vhi,
         padSlots:slotW>0?(CHEV_HALF+1)/slotW:0});
-  var drawnRsi=[], usedSnap={};
+  var drawnRsi=[];
   majorPicks.forEach(function(mk){
     var mx=xC(mk.k); if(mx<dx||mx>dx+fw) return;
-    var sn=snapRsiExtreme(mk.kind,mk.k);
-    if(!sn) return;
-    if(usedSnap[mk.kind+"|"+sn.k]){
-      var ownV=rsi[off+mk.k];
-      if(ownV!=null&&rsiDotClosed(all,mk.k)) sn={k:mk.k,v:ownV};
-      else return;
-    }
-    usedSnap[mk.kind+"|"+sn.k]=1;
-    var y=yOf(sn.v); if(y<0||y>H) return;
-    drawnRsi.push({kind:mk.kind,price:mk.price,k:sn.k,current:mk.current,v:sn.v});
+    var v=rsi[off+mk.k];
+    if(v==null||!isFinite(v)) return;
+    var y=yOf(v); if(y<0||y>H) return;
+    drawnRsi.push({kind:mk.kind,price:mk.price,k:mk.k,current:mk.current,v:v});
   });
+  panel._rsiChevDrawn=drawnRsi;
   drawnRsi.forEach(function(mk){ drawRsiChevron(mk.kind,mk.k,mk.v); });
   ctx.restore();
   /* High/low price tags + 70 / 50 / 30 numbers — ONE shared
