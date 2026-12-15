@@ -4112,7 +4112,7 @@
            above it. Applies to all buys already set. -->
       <div>
         <h3>Entry gates</h3>
-        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. Each such chevron, on the chart and on the RSI alike, carries that top or bottom&rsquo;s exact price in plain white numbers centred directly under it — just the number, no pill or box. The candles behind the chart and RSI are Wan&rsquo;s own venue&rsquo;s: MEXC and KuCoin spot candles ride the proxy route when the browser cannot reach them direct, an armed order&rsquo;s feed price anchors the chart like an open position&rsquo;s, a venue set more than 2% away from that feed price is held as a last resort instead of crowning the chart, and a set whose bar spacing does not match the chosen timeframe never wins as that timeframe — so price, RSI, tags and chevron all read the market Wan&rsquo;s orders sit on. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
+        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. Each such chevron, on the chart and on the RSI alike, carries that top or bottom&rsquo;s exact price in plain white numbers centred directly under it — just the number, no pill or box. On the RSI, interest areas only: purple is RSI 70&ndash;100, gold is RSI 0&ndash;30, and the middle 30&ndash;70 stays untinted, on an exact resting 0&ndash;100 scale so the top and bottom areas are equal and symmetrical. The candles behind the chart and RSI are Wan&rsquo;s own venue&rsquo;s: MEXC and KuCoin spot candles ride the proxy route when the browser cannot reach them direct, an armed order&rsquo;s feed price anchors the chart like an open position&rsquo;s, a venue set more than 2% away from that feed price is held as a last resort instead of crowning the chart, and a set whose bar spacing does not match the chosen timeframe never wins as that timeframe — so price, RSI, tags and chevron all read the market Wan&rsquo;s orders sit on. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
       </div>
       <div>
         <h3>Sizing now</h3>
@@ -10369,7 +10369,7 @@ var drawHistStore={};
    back to the Gold + Purple default by a re-render. (Live row prices
    and market caps never trigger a rebuild at all any more — they land
    in place via updateRowMarket().) */
-var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,fvgOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showFvg:true,fvgBull:"#90ee90",fvgBear:"#90ee90",fvgLine:"#90ee90",showOb:true,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,rsiResetDec15:true,showLiqDots:true,showClusterAlert:true,fadeVol:true,showSweeps:false,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
+var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,fvgOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showFvg:true,fvgBull:"#90ee90",fvgBear:"#90ee90",fvgLine:"#90ee90",showOb:true,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,rsiResetDec15:true,rsiZonesExactDec15:true,showLiqDots:true,showClusterAlert:true,fadeVol:true,showSweeps:false,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
 ind:{macd:{on:false,line:"#4f8ff7",signal:"#f0a13c",hist:"#7a2ca2"},ema20:{on:false,col:"#f5b921"},ema50:{on:false,col:"#b45ae0"},ema200:{on:false,col:"#4f8ff7"},sma:{on:false,c50:"#4f8ff7",c200:"#f0a13c"},bb:{on:false,band:"#4f8ff7",mid:"#8a8aa5"},st:{on:false,up:"#26a69a",down:"#f23645"},vol:{on:true,up:"#ffffff",down:"#22d3ee"},atr:{on:false,col:"#f5b921"},stoch:{on:false,k:"#4f8ff7",d:"#f0a13c"},vwap:{on:false,col:"#26a69a"},obv:{on:false,col:"#b45ae0"},avgsold:{on:false,col:"#f0a13c"},wanentry:{on:true,long:"#f5b921",short:"#f5b921"},wantp:{on:true,sell:"#b45ae0",buy:"#f5b921"},wansl:{on:true,col:"#f23645"}}};
 /* The Indicators menu (TradingView-style, opened by the indicators
    icon beside the candle/line switcher): each indicator has an
@@ -10838,6 +10838,25 @@ function mergeStoredPrefs(dst,src){
       panelPrefs.rsiSell="#b45ae0";
       panelPrefs.rsiOffX=0; panelPrefs.rsiOffY=0;
       panelPrefs.rsiW=100; panelPrefs.rsiH=120;
+    }
+    /* One-time RSI interest-areas correction (Dec 15, Allan:
+       "Fix rsi top and bottom, we want interest areas only"):
+       a setup stored before this fix (no rsiZonesExactDec15
+       marker) may be carrying a zoomed / drifted RSI value
+       window, so the first chart opened after this load is
+       forced back to the exact resting 0-100 window once
+       (consumed in startPanel, which already opens every
+       fresh token at rsiWin=null; the flag makes the
+       correction explicit and one-time). The marker rides in
+       panelPrefs from here on and, like rsiResetDec15, is not
+       part of prefsSnapshot(), so the correction never flags
+       Unsaved changes; once it has persisted, any RSI zoom or
+       Settings pick Allan makes later is his and is never
+       overridden on load. */
+    var rsiZonesMig=!!(st.prefs&&typeof st.prefs==="object"&&!("rsiZonesExactDec15" in st.prefs));
+    if(rsiZonesMig){
+      panelPrefs.rsiZonesExactDec15=true;
+      window.__wanRsiZonesExactOnce=true;
     }
     if(typeof st.saved==="string"&&st.saved){
       savedPrefs=st.saved; savedTime=(typeof st.savedTime==="string")?st.savedTime:"";
@@ -12330,6 +12349,16 @@ function startPanel(container,tok){
   zoomKeep.key=zkey; zoomKeep.z=1; zoomKeep.lo=null; zoomKeep.hi=null; zoomKeep.ti0=null; zoomKeep.ti1=null; zoomKeep.fit=true;
   rsiZoomKeep.key=zkey; rsiZoomKeep.lo=null; rsiZoomKeep.hi=null; rsiZoomKeep.ti0=null; rsiZoomKeep.ti1=null;
   volZoomKeep.key=zkey; volZoomKeep.lo=null; volZoomKeep.hi=null; volZoomKeep.ti0=null; volZoomKeep.ti1=null;
+  /* One-time Dec 15 interest-areas correction (see
+     restorePrefs): the first chart after the fix opens on the
+     exact resting RSI window 0-100, whatever value window was
+     drifted before; consumed here so Allan's own later RSI
+     zoom stands and is never reset by this again. */
+  if(window.__wanRsiZonesExactOnce){
+    window.__wanRsiZonesExactOnce=false;
+    panel.rsiWin=null; panel.rsiTwin=null; panel._rsiScale=false; panel._rsiTwinOwn=false;
+    rsiZoomKeep.lo=null; rsiZoomKeep.hi=null; rsiZoomKeep.ti0=null; rsiZoomKeep.ti1=null;
+  }
   container.innerHTML=
     /* Header identity: the selected token's own symbol and name,
        never the feed/pair alias — header, candles, axis, Avg and
@@ -13099,9 +13128,12 @@ function wirePanel(container){
     function rsiCanvas(){ return q("rsiField"); }
     function rsiValAt(clientY){
       var cv=rsiCanvas(); if(!cv) return null;
-      var r=cv.getBoundingClientRect(), H=panel.rsiH||120, padY=7;
+      var r=cv.getBoundingClientRect(), H=panel.rsiH||120;
       var vlo=panel.rsiWin?panel.rsiWin.lo:0, vhi=panel.rsiWin?panel.rsiWin.hi:100;
-      var frac=((H-padY)-(clientY-r.top))/Math.max(1,H-2*padY);
+      /* Exact inverse of drawRsi's yOf (Dec 15 interest areas
+         only): no pad — the pane's bottom edge is vlo and its
+         top edge is vhi, so at rest bottom = RSI 0, top = 100. */
+      var frac=(H-(clientY-r.top))/Math.max(1,H);
       frac=Math.max(0,Math.min(1,frac));
       return vlo+frac*(vhi-vlo);
     }
@@ -13157,10 +13189,10 @@ function wirePanel(container){
     function panRsiWin(dyPx){
       if(!panel||panel.locked||!dyPx) return;
       cancelSettle(); panel._panning=true;
-      var H=panel.rsiH||120, padY=7;
+      var H=panel.rsiH||120;
       var vlo=panel.rsiWin?panel.rsiWin.lo:0, vhi=panel.rsiWin?panel.rsiWin.hi:100;
       var span=vhi-vlo; /* a range-scaled span pans at its own scale, never shrunk back to 0-100 */
-      var lo=vlo+dyPx*span/Math.max(1,H-2*padY);
+      var lo=vlo+dyPx*span/Math.max(1,H); /* exact yOf scale, no pad (Dec 15) */
       var over=Math.max(panSlack(span),span-100);
       if(lo<-over) lo=-over;
       if(lo>100-span+over) lo=100-span+over;
@@ -20116,34 +20148,56 @@ function drawRsi(){
   var slotW=fw/Math.max(1,ti1-ti0);
   function xC(k){ return candleColX(dx+(gridSlot(cs,k)-ti0)*slotW); }
   var vlo=panel.rsiWin?panel.rsiWin.lo:0, vhi=panel.rsiWin?panel.rsiWin.hi:100;
-  var padY=7;
-  function yOf(v){ return (H-padY)-((v-vlo)/Math.max(1e-9,vhi-vlo))*(H-2*padY); }
+  /* ONE exact value mapping for the whole pane (Allan, Dec 15:
+     "Fix rsi top and bottom, we want interest areas only"):
+     no pad, no edge extension — the pane's bottom edge is
+     exactly vlo and its top edge exactly vhi, so at rest
+     (rsiWin null) bottom = RSI 0 and top = RSI 100. The line,
+     the 70/50/30 guides and numbers, the chevrons, the
+     high/low tags and the interest-zone fills below all read
+     through this same yOf, so a zone edge can never drift off
+     its real level. At H=120 resting that is purple 0-36px,
+     untinted middle 36-84px, gold 84-120px — top and bottom
+     zones exactly 30% each, middle exactly 40%, symmetrical. */
+  function yOf(v){ return H-((v-vlo)/Math.max(1e-9,vhi-vlo))*H; }
   ctx.fillStyle=panel.chartBg||"#070a16"; ctx.fillRect(0,0,W,H);
-  /* Interest-zone tints (Allan, Dec 15: "on interest zones
-     show on rsi chart" — his screenshot had the top zone
-     nearly invisible at the old 13% / 10% alphas): the
-     overbought zone (RSI 70–100) in a clearly visible
-     purple and the oversold zone (RSI 0–30) in a clearly
-     visible gold, from the picked sell / buy colours
-     (purple / gold by the locked reset), spanning the
-     full pane width behind the line. The inner edges sit
-     on the real 70 and 30 levels and clamp to the pane
-     when the RSI value window is zoomed, so a zoomed
-     window shows exactly the part of each zone it covers
-     — never a fake level; the outer edge runs to the pane
-     edge while 100 / 0 is in the window. */
+  /* Interest areas ONLY (Allan, Dec 15: "Fix rsi top and
+     bottom, we want interest areas only" — his EVAA screenshot
+     had the purple top block and gold bottom block dominating
+     the pane): the purple overbought area is RSI 70-100 and
+     nothing else, the gold oversold area is RSI 0-30 and
+     nothing else, from the picked sell / buy colours (purple
+     #b45ae0 / gold #f5b921 by the locked reset), spanning the
+     full pane width behind the line. The middle RSI 30-70
+     band is never tinted — no wash, gradient or edge
+     extension into it, ever. Both fills are the exact
+     intersection of the current value window with 70-100 /
+     0-30 through the shared yOf above, clipped at the real
+     100/70 and 30/0 levels: a deliberately zoomed window
+     (say RSI 20-80) tints only 70-80 at the top and 20-30 at
+     the bottom, and a window widened past 0-100 still stops
+     at the real 100 / 0 — never a fake level. */
   var sellRgb=hexToRgb(panel.rsiSell||"#b45ae0"), buyRgb=hexToRgb(panel.rsiBuy||"#f5b921");
   function zoneY(v){ return Math.max(0,Math.min(H,yOf(v))); }
-  var obTop=(vhi>=100)?0:zoneY(100), obBot=zoneY(70);
+  var obTop=zoneY(100), obBot=zoneY(70);
   if(obBot>obTop){
     ctx.fillStyle="rgba("+sellRgb[0]+","+sellRgb[1]+","+sellRgb[2]+",0.30)";
     ctx.fillRect(0,obTop,W,obBot-obTop);
   }
-  var osTop=zoneY(30), osBot=(vlo<=0)?H:zoneY(0);
+  var osTop=zoneY(30), osBot=zoneY(0);
   if(osBot>osTop){
     ctx.fillStyle="rgba("+buyRgb[0]+","+buyRgb[1]+","+buyRgb[2]+",0.30)";
     ctx.fillRect(0,osTop,W,osBot-osTop);
   }
+  /* Measured zone geometry, exposed for the regression check:
+     resting H=120 must read purple 0-36, gold 84-120, middle
+     36-84 with no zone fill. */
+  panel._rsiZoneRects={H:H,vlo:vlo,vhi:vhi,
+    purple:{top:obTop,bottom:obBot,height:Math.max(0,obBot-obTop)},
+    gold:{top:osTop,bottom:osBot,height:Math.max(0,osBot-osTop)},
+    middle:{top:obBot,bottom:osTop,height:Math.max(0,osTop-obBot)},
+    y70:yOf(70),y50:yOf(50),y30:yOf(30)};
+  try{ cv.dataset.rsiZones=JSON.stringify(panel._rsiZoneRects); }catch(e){}
   /* 70 / 50 / 30 guides. Their numbers are drawn after the line,
      in one right-aligned column on the LEFT side of the purple
      high / gold low price tags (see below), the whole cluster
