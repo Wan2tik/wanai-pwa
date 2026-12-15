@@ -17029,11 +17029,21 @@ function signalChevronPicks(cs){
    this list once (panel._sigChevDrawn) and the RSI pane
    draws the SAME list at those candles (snapped to the
    nearby RSI extreme), so both panes mark the same
-   confirmed signal. */
+   confirmed signal. Selection NEVER excludes a pick for
+   stacking against the Avg/entry chevron (Allan, Dec 14
+   night, INTC "No rsi signal,check for updates on
+   charts"): the confirmed bottom $51.92 and the Avg entry
+   $52.03 fell on the same wide-timeframe candle, the old
+   selection-time exclusion dropped the pick from this
+   shared list entirely, and the RSI pane — which draws
+   this same list — lost its chevron while the chart kept
+   the gold Avg chevron. The Avg-stacking yield now lives
+   only in sigChevChartPicks below, applied when drawing
+   the price chart, so the pick stays here and the RSI
+   always mirrors it at the same candle, both sides. */
 var CHEV_HALF=5.5, CHEV_H=8; /* one size: gold, purple, chart, RSI */
 function majorSignalPicks(picks,cs,view){
   var candByKind={bottom:[],top:[]};
-  function excluded(p){ return !!(view&&view.exclude&&view.exclude(p)); }
   /* Candles in view, only for the surpassed-lower-high
      check below — never as chevron candidates. */
   var vis=[];
@@ -17069,7 +17079,7 @@ function majorSignalPicks(picks,cs,view){
      ever re-enter through a caller. */
   ["bottom","top"].forEach(function(kind){
     (picks||[]).forEach(function(p){
-      if(p&&p.kind===kind&&p.price>0&&!p.swing&&!excluded(p)
+      if(p&&p.kind===kind&&p.price>0&&!p.swing
          &&!lowerHighSurpassed(p)) candByKind[kind].push(p);
     });
   });
@@ -17097,6 +17107,36 @@ function majorSignalPicks(picks,cs,view){
   });
   out.sort(function(a,b){ return a.k-b.k; });
   return out;
+}
+/* Price-chart-only Avg stacking (Allan, Dec 14 night, INTC
+   "No rsi signal"): a confirmed signal chevron that would
+   stack against the white-inside Avg/entry chevron — the
+   double chevrons near Avg Allan flagged Dec 14 — yields
+   to it ON THE PRICE CHART ONLY: one marker there, the
+   Avg chevron stays. The pick itself remains in the
+   shared majorSignalPicks list (panel._sigChevDrawn), so
+   drawRsi still mirrors it at the same candle, snapped
+   to the nearby actual RSI extreme — gold up for a
+   bottom, purple down for a top, same CHEV size. Pure
+   function, exposed with majorSignalPicks as
+   window.__wanSigChevChartPicks /
+   window.__wanMajorSignalPicks so the same-candle
+   regression (confirmed marker on the Avg candle still
+   yields the RSI pick while the chart signal chevron
+   yields) is testable. */
+function sigChevChartPicks(picks,avgPts,xyOf){
+  return (picks||[]).filter(function(mk){
+    var pt=xyOf?xyOf(mk):null;
+    if(!pt) return true;
+    var pts=avgPts||[];
+    for(var i=0;i<pts.length;i++)
+      if(Math.abs(pts[i].x-pt.x)<14&&Math.abs(pts[i].y-pt.y)<26) return false;
+    return true;
+  });
+}
+if(typeof window!=="undefined"){
+  window.__wanMajorSignalPicks=majorSignalPicks;
+  window.__wanSigChevChartPicks=sigChevChartPicks;
 }
 
 function drawField(){
@@ -18147,7 +18187,11 @@ function drawField(){
      the entry-marker pass below draws), so a signal chevron
      that would stack against the Avg chevron — the double
      chevrons near Avg $31.44 Allan flagged Dec 14 — is
-     skipped: one marker there, the Avg chevron itself stays. */
+     skipped on the price chart only (sigChevChartPicks at
+     the signal-chevron draw pass below): one marker there,
+     the Avg chevron itself stays, and the RSI pane still
+     mirrors the confirmed pick (Allan, Dec 14 night, INTC
+     "No rsi signal"). */
   panel._avgChevPts=(function(){
     var pts=[];
     var ind0=panel.ind;
@@ -18175,12 +18219,6 @@ function drawField(){
     });
     return pts;
   })();
-  function avgChevNear(x,y){
-    var pts=panel._avgChevPts||[];
-    for(var i=0;i<pts.length;i++)
-      if(Math.abs(pts[i].x-x)<14&&Math.abs(pts[i].y-y)<26) return true;
-    return false;
-  }
   panel._sigChevDrawn=(function(){
     var chev=signalChevronPicks(cs);
     var inView=chev.picks.filter(function(mk){
@@ -18191,15 +18229,16 @@ function drawField(){
     });
     /* At most one confirmed bottom / one confirmed top
        in view, no swing fallback, no extras (Allan,
-       Dec 14 night, CVX). A pick that would stack
-       against the white-inside Avg chevron yields to it
-       during selection, so the next confirmed marker
-       takes the single slot. padSlots keeps a
-       chevron's wings inside the field. */
+       Dec 14 night, CVX). No Avg-stacking exclusion here:
+       a pick on the Avg candle stays in this shared list
+       so drawRsi mirrors it at the same candle; it yields
+       to the white-inside Avg chevron only when the price
+       chart draws (sigChevChartPicks below) — Allan,
+       Dec 14 night, INTC "No rsi signal". padSlots keeps
+       a chevron's wings inside the field. */
     return majorSignalPicks(inView,cs,{
       ti0:ti0,ti1:ti1,zlo:zlo,zhi:zhi,
-      padSlots:slotW>0?(CHEV_HALF+1)/slotW:0,
-      exclude:function(mk){ return avgChevNear(xC(mk.k),yOf(mk.price)); }
+      padSlots:slotW>0?(CHEV_HALF+1)/slotW:0
     });
   })();
   /* Wan entry markers — Wanai's OWN open positions on this token,
@@ -19070,12 +19109,16 @@ function drawField(){
      gold up, purple down, SAME size (CHEV_HALF/CHEV_H,
      the exact geometry the RSI pane uses), no label, and
      NO signal dot anywhere on the chart. This draws the
-     exact list picked above (panel._sigChevDrawn); the
-     RSI pane draws the same picks at those candles. A
+     exact list picked above (panel._sigChevDrawn), minus
+     any pick stacking against the Avg chevron
+     (sigChevChartPicks — price chart only, one marker
+     there); the RSI pane draws the full same list at
+     those candles, Avg-stacked pick included. A
      chevron at the plot edge shifts whole, never shrinks,
      so every chevron stays the same size. */
   (function(){
-    var drawn=panel._sigChevDrawn||[];
+    var drawn=sigChevChartPicks(panel._sigChevDrawn||[],panel._avgChevPts||[],
+      function(mk){ return {x:xC(mk.k),y:yOf(mk.price)}; });
     if(!drawn.length) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     drawn.forEach(function(mk){
@@ -21486,7 +21529,6 @@ loadMarketData();
   }
 })();
 </script>
-
 <script>
 /* Wanai PWA Phase 1: service worker + install prompt. No paid services. */
 (function(){
