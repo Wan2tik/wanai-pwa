@@ -10358,7 +10358,7 @@ var drawHistStore={};
    back to the Gold + Purple default by a re-render. (Live row prices
    and market caps never trigger a rebuild at all any more — they land
    in place via updateRowMarket().) */
-var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,fvgOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showFvg:true,fvgBull:"#90ee90",fvgBear:"#90ee90",fvgLine:"#90ee90",showOb:true,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,showLiqDots:true,showClusterAlert:true,fadeVol:true,showSweeps:true,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
+var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,fvgOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showFvg:true,fvgBull:"#90ee90",fvgBear:"#90ee90",fvgLine:"#90ee90",showOb:true,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,rsiResetDec15:true,showLiqDots:true,showClusterAlert:true,fadeVol:true,showSweeps:true,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
 ind:{macd:{on:false,line:"#4f8ff7",signal:"#f0a13c",hist:"#7a2ca2"},ema20:{on:false,col:"#f5b921"},ema50:{on:false,col:"#b45ae0"},ema200:{on:false,col:"#4f8ff7"},sma:{on:false,c50:"#4f8ff7",c200:"#f0a13c"},bb:{on:false,band:"#4f8ff7",mid:"#8a8aa5"},st:{on:false,up:"#26a69a",down:"#f23645"},vol:{on:true,up:"#ffffff",down:"#22d3ee"},atr:{on:false,col:"#f5b921"},stoch:{on:false,k:"#4f8ff7",d:"#f0a13c"},vwap:{on:false,col:"#26a69a"},obv:{on:false,col:"#b45ae0"},avgsold:{on:false,col:"#f0a13c"},wanentry:{on:true,long:"#f5b921",short:"#f5b921"},wantp:{on:true,sell:"#b45ae0",buy:"#f5b921"},wansl:{on:true,col:"#f23645"}}};
 /* The Indicators menu (TradingView-style, opened by the indicators
    icon beside the candle/line switcher): each indicator has an
@@ -10807,6 +10807,27 @@ function mergeStoredPrefs(dst,src){
          &&panelPrefs.ind.wanentry.short.toLowerCase()==="#f97316")
         panelPrefs.ind.wanentry.short="#f5b921";
     }
+    /* One-time RSI reset (Dec 15, Allan: "Reset rsi to our
+       settings, top purple down chevron, on interest zones
+       show on rsi chart"): stored phone prefs had drifted
+       off the locked RSI setup, so a setup stored before
+       this reset (no rsiResetDec15 marker) is restored once
+       to the locked settings — RSI shown, full width,
+       120px, offsets 0, turquoise line (#22d3ee, Gate-style
+       glow in drawRsi), gold buy/bottom (#f5b921), purple
+       sell/top (#b45ae0). The marker rides in panelPrefs
+       from here on, so once this reset has persisted, any
+       RSI pick Allan makes later in Settings is his and is
+       never overridden on load. */
+    var rsiResetMig=!!(st.prefs&&typeof st.prefs==="object"&&!("rsiResetDec15" in st.prefs));
+    if(rsiResetMig){
+      panelPrefs.showRsi=true;
+      panelPrefs.rsiLine="#22d3ee";
+      panelPrefs.rsiBuy="#f5b921";
+      panelPrefs.rsiSell="#b45ae0";
+      panelPrefs.rsiOffX=0; panelPrefs.rsiOffY=0;
+      panelPrefs.rsiW=100; panelPrefs.rsiH=120;
+    }
     if(typeof st.saved==="string"&&st.saved){
       savedPrefs=st.saved; savedTime=(typeof st.savedTime==="string")?st.savedTime:"";
       /* Migration: a setup saved before the Wan entry markers
@@ -10962,6 +10983,22 @@ function mergeStoredPrefs(dst,src){
             sv9.ind.wanentry.short="#f5b921"; sv9Changed=true;
           }
           if(sv9Changed) savedPrefs=JSON.stringify(sv9);
+        }
+        /* Same one-time RSI reset (Dec 15) on the saved
+           snapshot, so restoring the locked RSI settings
+           above does not flag Unsaved changes and the
+           drifted values never revert on reload. */
+        if(rsiResetMig){
+          var svRsi=JSON.parse(savedPrefs);
+          if(svRsi&&typeof svRsi==="object"){
+            svRsi.showRsi=true;
+            svRsi.rsiLine="#22d3ee";
+            svRsi.rsiBuy="#f5b921";
+            svRsi.rsiSell="#b45ae0";
+            svRsi.rsiOffX=0; svRsi.rsiOffY=0;
+            svRsi.rsiW=100; svRsi.rsiH=120;
+            savedPrefs=JSON.stringify(svRsi);
+          }
         }
       }catch(e){}
     }
@@ -19521,11 +19558,31 @@ function drawRsi(){
   var padY=7;
   function yOf(v){ return (H-padY)-((v-vlo)/Math.max(1e-9,vhi-vlo))*(H-2*padY); }
   ctx.fillStyle=panel.chartBg||"#070a16"; ctx.fillRect(0,0,W,H);
-  /* zone tints — from the picked sell / buy colours (purple over
-     overbought, gold over oversold by default) */
+  /* Interest-zone tints (Allan, Dec 15: "on interest zones
+     show on rsi chart" — his screenshot had the top zone
+     nearly invisible at the old 13% / 10% alphas): the
+     overbought zone (RSI 70–100) in a clearly visible
+     purple and the oversold zone (RSI 0–30) in a clearly
+     visible gold, from the picked sell / buy colours
+     (purple / gold by the locked reset), spanning the
+     full pane width behind the line. The inner edges sit
+     on the real 70 and 30 levels and clamp to the pane
+     when the RSI value window is zoomed, so a zoomed
+     window shows exactly the part of each zone it covers
+     — never a fake level; the outer edge runs to the pane
+     edge while 100 / 0 is in the window. */
   var sellRgb=hexToRgb(panel.rsiSell||"#b45ae0"), buyRgb=hexToRgb(panel.rsiBuy||"#f5b921");
-  ctx.fillStyle="rgba("+sellRgb[0]+","+sellRgb[1]+","+sellRgb[2]+",0.13)"; ctx.fillRect(0,yOf(100),W,yOf(70)-yOf(100));
-  ctx.fillStyle="rgba("+buyRgb[0]+","+buyRgb[1]+","+buyRgb[2]+",0.10)"; ctx.fillRect(0,yOf(30),W,yOf(0)-yOf(30));
+  function zoneY(v){ return Math.max(0,Math.min(H,yOf(v))); }
+  var obTop=(vhi>=100)?0:zoneY(100), obBot=zoneY(70);
+  if(obBot>obTop){
+    ctx.fillStyle="rgba("+sellRgb[0]+","+sellRgb[1]+","+sellRgb[2]+",0.30)";
+    ctx.fillRect(0,obTop,W,obBot-obTop);
+  }
+  var osTop=zoneY(30), osBot=(vlo<=0)?H:zoneY(0);
+  if(osBot>osTop){
+    ctx.fillStyle="rgba("+buyRgb[0]+","+buyRgb[1]+","+buyRgb[2]+",0.30)";
+    ctx.fillRect(0,osTop,W,osBot-osTop);
+  }
   /* 70 / 50 / 30 guides. Their numbers are drawn after the line,
      in one right-aligned column on the LEFT side of the purple
      high / gold low price tags (see below), the whole cluster
@@ -19533,7 +19590,7 @@ function drawRsi(){
      numbers to right"), with a small clean gap so nothing
      overlaps. */
   ctx.lineWidth=1; ctx.font="400 10px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  [[70,"rgba(255,255,255,0.28)",true],[50,"rgba(255,255,255,0.10)",false],[30,"rgba(255,255,255,0.28)",true]].forEach(function(gd){
+  [[70,"rgba(255,255,255,0.50)",true],[50,"rgba(255,255,255,0.14)",false],[30,"rgba(255,255,255,0.50)",true]].forEach(function(gd){
     var y=Math.round(yOf(gd[0]))+0.5;
     if(y<0||y>H) return; /* guide level is outside the zoomed value window */
     ctx.strokeStyle=gd[1];
