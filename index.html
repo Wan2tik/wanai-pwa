@@ -1933,7 +1933,7 @@
      where the drawn label used to be, and the list it opens
      is plain hairline rows in the page's own style: white
      symbol (like the Market Selection list, Dec 13), muted
-     direction / track, figures on the right. */
+     direction, figures on the right. */
   .trades-stats .v.win, .ct-pnl.win{ color:#16a34a; }
   .trades-stats .v.loss, .ct-pnl.loss{ color:#f23645; }
   @media (prefers-color-scheme: dark){
@@ -2022,6 +2022,19 @@
   .ct-sym{ color:var(--text); font-weight:800; }
   .ct-meta{ color:var(--muted); }
   .ct-pnl{ font-weight:800; white-space:nowrap; }
+  /* Closed-trade rows never wrap (Allan, Dec 15: "Put the
+     same look back" — one line per trade, white symbol +
+     muted Long/Short left, green/red % · $ P&L right, no
+     date or track clutter). Scoped to the closed list so
+     OPEN ORDERS rows, which share .ct-row, are untouched:
+     the row stays nowrap, the P&L never shrinks or wraps,
+     and only a truly over-long symbol side truncates with
+     an ellipsis instead of pushing the P&L to a second
+     line. */
+  #closedTradesList .ct-row{ flex-wrap:nowrap; }
+  #closedTradesList .ct-main{ flex:1 1 auto; min-width:0;
+    overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #closedTradesList .ct-pnl{ flex:none; white-space:nowrap; }
   .ct-empty{ color:var(--desc); font-size:13px; margin:4px 0 2px; }
   /* OPEN POSITIONS shrunk to the MARKET SELECTION title size
      (Allan, Dec 11): the heading sits inside #monitor, so the
@@ -5661,12 +5674,25 @@ function renderClosedTrades(data){
   if(tradesOpen) drawTradesChart();
 }
 function renderClosedTradesList(){
-  /* The list itself, newest close first, latest
-     closedTradesShown only (15 on open, +15 per "More
-     closed trades" tap). Built with textContent
-     throughout, so feed strings can never inject markup.
-     The close date shows only when the feed carries a
-     real one. */
+  /* The list itself, most recent trade first (Allan,
+     Dec 15: "make it most recent trades on top of page",
+     first trade at the bottom), latest closedTradesShown
+     only (15 on open, +15 per "More closed trades" tap,
+     each tap revealing progressively older trades).
+     Sorted here, defensively, by real effective time —
+     closed_at_utc, else opened_utc (A+ closes carry no
+     closed_at_utc, so a plain reverse of feed order put
+     old A+ trades on top) — never by feed order alone.
+     A trade with no parseable time goes last; no time is
+     ever invented, and ties keep their feed order. The
+     equity chart is untouched and stays chronological.
+     Built with textContent throughout, so feed strings
+     can never inject markup. Each row is one line only
+     (Allan, Dec 15: "Put the same look back"): white
+     symbol + muted Long/Short on the left, green/red
+     % · $ P&L on the right — no date, no track label;
+     that extra meta is what wrapped and cluttered the
+     rows. Direction stays. */
   var list=closedTradesData;
   var listEl=document.getElementById("closedTradesList");
   if(listEl){
@@ -5677,7 +5703,27 @@ function renderClosedTradesList(){
       empty.textContent="No closed trades yet.";
       listEl.appendChild(empty);
     }else{
-      list.slice().reverse().slice(0,closedTradesShown).forEach(function(t){
+      var ctTime=function(t){
+        var raw=[t.closed_at_utc,t.opened_utc];
+        for(var i=0;i<raw.length;i++){
+          if(raw[i]){
+            var ms=Date.parse(raw[i]);
+            if(isFinite(ms)) return ms;
+          }
+        }
+        return null;
+      };
+      list.map(function(t,i){ return {t:t,i:i,ms:ctTime(t)}; })
+        .sort(function(a,b){
+          if(a.ms==null&&b.ms==null) return a.i-b.i;
+          if(a.ms==null) return 1;
+          if(b.ms==null) return -1;
+          if(b.ms!==a.ms) return b.ms-a.ms;
+          return a.i-b.i;
+        })
+        .slice(0,closedTradesShown)
+        .forEach(function(entry){
+        var t=entry.t;
         var row=document.createElement("div"); row.className="ct-row";
         var main=document.createElement("span"); main.className="ct-main";
         var sym=document.createElement("span"); sym.className="ct-sym";
@@ -5685,13 +5731,7 @@ function renderClosedTradesList(){
         main.appendChild(sym);
         var dir=String(t.direction||"");
         dir=dir?dir.charAt(0).toUpperCase()+dir.slice(1):"";
-        var meta=[dir,srcLabel(t.track||"")].filter(Boolean).join(" · ");
-        var when="";
-        if(t.closed_at_utc){
-          var d=new Date(t.closed_at_utc);
-          if(!isNaN(d)) when=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
-        }
-        if(when) meta=meta?meta+" · "+when:when;
+        var meta=dir;
         if(meta){
           var metaEl=document.createElement("span"); metaEl.className="ct-meta";
           metaEl.textContent="  "+meta;
