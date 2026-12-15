@@ -4112,7 +4112,7 @@
            above it. Applies to all buys already set. -->
       <div>
         <h3>Entry gates</h3>
-        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. Each such chevron, on the chart and on the RSI alike, carries that top or bottom&rsquo;s exact price in plain white numbers centred directly under it — just the number, no pill or box. On the RSI, interest areas only: purple is RSI 70&ndash;100, gold is RSI 0&ndash;30, and the middle 30&ndash;70 stays untinted, on an exact resting 0&ndash;100 scale so the top and bottom areas are equal and symmetrical. The candles behind the chart and RSI are Wan&rsquo;s own venue&rsquo;s: MEXC and KuCoin spot candles ride the proxy route when the browser cannot reach them direct, an armed order&rsquo;s feed price anchors the chart like an open position&rsquo;s, a venue set more than 2% away from that feed price is held as a last resort instead of crowning the chart, and a set whose bar spacing does not match the chosen timeframe never wins as that timeframe — so price, RSI, tags and chevron all read the market Wan&rsquo;s orders sit on. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
+        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. Each such chevron, on the chart and on the RSI alike, carries that top or bottom&rsquo;s exact price in plain white numbers centred directly under it — just the number, no pill or box. On the RSI, interest areas only: purple is RSI 70&ndash;100, gold is RSI 0&ndash;30, and the middle 30&ndash;70 stays untinted, on an exact resting 0&ndash;100 scale so the top and bottom areas are equal and symmetrical. The candles behind the chart and RSI are Wan&rsquo;s own venue&rsquo;s: MEXC and KuCoin spot candles ride the proxy route when the browser cannot reach them direct, an armed order&rsquo;s feed price anchors the chart like an open position&rsquo;s, a venue set more than 2% away from that feed price is held as a last resort instead of crowning the chart, and a set whose bar spacing does not match the chosen timeframe never wins as that timeframe — so price, RSI, tags and chevron all read the market Wan&rsquo;s orders sit on. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The RSI mirrors the confirmed top and bottom in its own time window even if the chart&rsquo;s price window clips that price off the chart, so a confirmed purple top still shows on the RSI at its exact candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
       </div>
       <div>
         <h3>Sizing now</h3>
@@ -20411,14 +20411,36 @@ function drawRsi(){
      off its candle. No RSI value at that candle (warm-up)
      means no RSI chevron there, never a shifted one.
      Confirmed markers only, at most 1+1, no swing
-     fallback: the SAME list the chart picked this pass
-     (panel._sigChevDrawn). The fallback re-pick only runs
-     if drawRsi is ever called without a chart pass. */
-  var majorPicks=Array.isArray(panel._sigChevDrawn)?panel._sigChevDrawn
-    :majorSignalPicks(signalChevronPicks(all).picks.filter(function(mk){
+     fallback, picked by the RSI pane's own time window
+     below — independent of the chart price-window filter
+     that can clip a confirmed top/bottom off the chart
+     list (panel._sigChevDrawn) while its candle is still
+     in RSI view (Allan, Dec 15, EVAA purple top). */
+  /* RSI picks by its OWN time window only (Allan, Dec 15:
+     "No top signal in purple / It's missing top signal on
+     rsi" — EVAA RSI peaked into the purple 70-100 zone, gold
+     bottom chevron present, no purple top): the chart list
+     (panel._sigChevDrawn) is filtered by the CHART price
+     window (mk.price<zlo||mk.price>zhi excluded in
+     drawField), so a confirmed top whose candle is in the
+     RSI time window but whose price sits above the chart's
+     current price window was dropped from that shared list
+     and the RSI never mirrored it. Re-pick here from the
+     confirmed markers only (signalChevronPicks — feed
+     signal_markers + live position/order marker), filtered
+     by RSI x (dx..dx+fw) through majorSignalPicks with the
+     RSI twin ti0/ti1: same confirmed-only, max 1 bottom
+     gold up + 1 top purple down, lowerHighSurpassed ANT
+     rule, exact marker-ts candle, tip on that candle's
+     actual RSI value, white price under the chevron. No
+     swing/RSI-extreme fallback — no marker, no chevron.
+     The chart draw is unchanged: its price-window filter
+     still governs chart chevrons only. */
+  var majorPicks=majorSignalPicks(signalChevronPicks(all).picks.filter(function(mk){
         var x=xC(mk.k); return x>=dx&&x<=dx+fw;
-      }),all,{ti0:ti0,ti1:ti1,zlo:panel._vlo,zhi:panel._vhi,
+      }),all,{ti0:ti0,ti1:ti1,
         padSlots:slotW>0?(CHEV_HALF+1)/slotW:0});
+  panel._rsiSigPicks=majorPicks;
   var drawnRsi=[];
   majorPicks.forEach(function(mk){
     var mx=xC(mk.k); if(mx<dx||mx>dx+fw) return;
