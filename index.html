@@ -4112,7 +4112,7 @@
            above it. Applies to all buys already set. -->
       <div>
         <h3>Entry gates</h3>
-        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
+        <p>Longs only on a bottom signal at the retest zone, higher low held, stop below the lows. Shorts only on a confirmed top — rejection with a lower high. Only a confirmed signal marker wears a chevron — gold pointing up for a confirmed bottom, purple pointing down for a confirmed top, at most one per side in view, never a swing high/low fallback, minor, mid, second or third chevron, and never a top chevron on a lower high price has broken through; no confirmed marker in view means no chevron, the same signal on the chart and matching on the RSI, gold and purple the same size on both, never a double dot and chevron, so a chevron on screen means a real confirmed signal. Each such chevron, on the chart and on the RSI alike, carries that top or bottom&rsquo;s exact price in plain white numbers centred directly under it — just the number, no pill or box. The candles behind the chart and RSI are Wan&rsquo;s own venue&rsquo;s: MEXC and KuCoin spot candles ride the proxy route when the browser cannot reach them direct, an armed order&rsquo;s feed price anchors the chart like an open position&rsquo;s, a venue set more than 2% away from that feed price is held as a last resort instead of crowning the chart, and a set whose bar spacing does not match the chosen timeframe never wins as that timeframe — so price, RSI, tags and chevron all read the market Wan&rsquo;s orders sit on. The marker timestamp is authoritative: the chevron anchors to the exact candle containing it, tip on that candle's actual low or high, and on the RSI at that same candle's x with its tip on that candle's actual RSI value — never snapped by price to a similar candle, never shifted to a nearby RSI extreme, and never clamped to the 30/70 lines. If that exact candle is outside the visible window, no chevron is relocated onto a different candle. The buy chevron at the Avg line is white inside with a gold border, so it never reads as a signal chevron. If that exact candle is not on the chart, there is no signal chevron, and while the retest candle is in view the price scale expands to include its wick so the chevron is never clipped off the bottom or top. The resting view includes the retest chevron: opening a position or order chart, switching token, or a double-tap reset returns to a fit with it in frame, a manual pan away stands until then, and it updates in real time with the live feed. Split fills: one buy in the block, one buy under it — never a confirmation buy above the block; shorts mirror it, one sell in the block, one above it. Same total size and stop. The order-block + retest confluence scan (&sect;5.81) runs permanently — a block inside the retest zone is the best entry — and every chart marks the best 4H and 15M blocks — nearest below and above price on each timeframe — as slim purple bands with no label over the candles, whatever timeframe the chart itself is on. Ves double-checks every open and fill; a rug fail is a veto and spread must clear before any trade.</p>
       </div>
       <div>
         <h3>Sizing now</h3>
@@ -5259,6 +5259,17 @@ function renderOpenOrders(data){
   else if(data&&Array.isArray(data.armed_orders)) list=data.armed_orders;
   else if(data&&Array.isArray(data.resting_orders)) list=data.resting_orders;
   openOrdersData=list?list.filter(function(t){ return t&&typeof t==="object"; }):null;
+  /* Stamp the feed's own price for each armed order before
+     the live ticker map repaints current_price between
+     polls: identityAnchor keys the venue-dislocation guard
+     off this feed figure (Wan's venue, e.g. MEXC spot),
+     never off a ticker-race repaint. */
+  if(openOrdersData) openOrdersData.forEach(function(t){
+    var fp=Number(t.current_price!=null?t.current_price
+      :(t.live_price!=null?t.live_price
+      :(t.mark_price!=null?t.mark_price:t.last_price)));
+    t._feedPrice=(isFinite(fp)&&fp>0)?fp:null;
+  });
   signalMarkersData=(data&&data.signal_markers&&typeof data.signal_markers==="object"&&!Array.isArray(data.signal_markers))
     ?data.signal_markers:null;
   renderOpenOrdersList();
@@ -15281,12 +15292,36 @@ function identityAnchor(sym,displaySym,contract,refPrice,tab,rowKey){
     openPosData.open_positions.forEach(function(tr){
       if(!hit&&bases.indexOf(opBaseSym(tr.symbol))>-1){
         var a=opAnchor(tr);
-        if(a>0) hit={price:a,lo:0.6,hi:1/0.6,src:"position"};
+        if(a>0) hit={price:a,lo:0.6,hi:1/0.6,src:"position",feed:true};
       }
     });
     if(hit) return hit;
   }
-  if(refPrice>0) return {price:Number(refPrice),lo:0.6,hi:1/0.6,src:"position"};
+  /* An armed open ORDER anchors the same way (Allan,
+     Dec 15: "Fix rsi data" — EVAA 1M read Gate.io/Bitget
+     at ~$0.500 while Wan's armed retest orders sat on
+     MEXC at $0.480, a ~4% venue dislocation the wide
+     snapshot band could not catch because EVAA had an
+     order, not an open position, and the anchor fell
+     through to the baked snapshot's stale $0.6185 close).
+     The feed's own current_price for the order — Wan's
+     venue price, stamped at feed render before the
+     ticker map repaints it — is a live feed anchor, so
+     the dislocation guard below holds any candle set
+     >2% away from it while an in-band venue may answer.
+     The limit/entry price never anchors: it is where
+     Wan wants to buy, not where the market is. */
+  if(typeof openOrdersData!=="undefined"&&Array.isArray(openOrdersData)){
+    var ohit=null;
+    openOrdersData.forEach(function(tr){
+      if(!ohit&&bases.indexOf(opBaseSym(tr.symbol))>-1){
+        var a=Number(tr._feedPrice!=null?tr._feedPrice:tr.current_price);
+        if(a>0&&isFinite(a)) ohit={price:a,lo:0.6,hi:1/0.6,src:"order",feed:true};
+      }
+    });
+    if(ohit) return ohit;
+  }
+  if(refPrice>0) return {price:Number(refPrice),lo:0.6,hi:1/0.6,src:"position",feed:true};
   /* A venue pair alias (TROLLSOL, BROCCOLIF3B) is itself the
      identity: sources are queried by that exact pair name,
      never the shared plain symbol. */
@@ -15299,20 +15334,7 @@ function identityAnchor(sym,displaySym,contract,refPrice,tab,rowKey){
     var sq=STOCKQ[displaySym]||STOCKQ[sym];
     if(sq&&sq.price>0) return {price:Number(sq.price),lo:0.4,hi:2.5,src:"stock"};
   }
-  /* The baked snapshot's namespaced entry (meme:WIF,
-     meme:CAT, commodities:XAU) is this row's own series:
-     its last close anchors the live race for duplicate
-     symbols the market price cannot tell apart. */
   var distinctKey=String(rowKey||"").indexOf("~")>-1;
-  if(tab&&rowKey&&!distinctKey&&typeof CANDLE_SNAPSHOT!=="undefined"&&CANDLE_SNAPSHOT.candles){
-    var entry=CANDLE_SNAPSHOT.candles[tab+":"+rowKey];
-    if(entry&&entry[1]){
-      for(var i=entry[1].length-1;i>=0;i--){
-        if(entry[1][i]&&entry[1][i][3]>0)
-          return {price:Number(entry[1][i][3]),lo:0.4,hi:2.5,src:"snapshot"};
-      }
-    }
-  }
   /* Duplicate-symbol audit: another row wearing this symbol
      is a different token when it carries a distinct key
      (WIF~259 World is Flat beside dogwifhat), sits in the
@@ -15357,6 +15379,25 @@ function identityAnchor(sym,displaySym,contract,refPrice,tab,rowKey){
       if(md&&md.price>0) return {price:Number(md.price),lo:0.4,hi:2.5,src:"market"};
     }
   }
+  /* The baked snapshot's namespaced entry (meme:WIF,
+     meme:CAT, commodities:XAU) is this row's own series:
+     its last close anchors the live race for duplicate
+     symbols the market price cannot tell apart. It sits
+     AFTER the live feed and MARKET anchors (Dec 15 EVAA):
+     a stale baked close must never outrank a live price
+     — EVAA's snapshot ended Dec 11 at $0.6185 and its
+     wide band waved the dislocated Gate set through.
+     Duplicate/conflict rows never reach MARKET above, so
+     they still bind here exactly as before. */
+  if(tab&&rowKey&&!distinctKey&&typeof CANDLE_SNAPSHOT!=="undefined"&&CANDLE_SNAPSHOT.candles){
+    var entry=CANDLE_SNAPSHOT.candles[tab+":"+rowKey];
+    if(entry&&entry[1]){
+      for(var i=entry[1].length-1;i>=0;i--){
+        if(entry[1][i]&&entry[1][i][3]>0)
+          return {price:Number(entry[1][i][3]),lo:0.4,hi:2.5,src:"snapshot"};
+      }
+    }
+  }
   if(distinctKey||conflict) return {blocked:true,src:"duplicate"};
   return null;
 }
@@ -15366,10 +15407,64 @@ function identityOkPrice(anchor,v){
   v=Number(v);
   return v>0&&isFinite(v)&&v/anchor.price>=anchor.lo&&v/anchor.price<=anchor.hi;
 }
+/* The newest candle's close, by timestamp — never simply
+   the last row: KuCoin / OKX / Coinbase answer newest
+   first, so rows[rows.length-1] is their OLDEST candle
+   and every guard reading it (identity, staleness) judged
+   those venues on a close hundreds of bars old. */
+function newestClose(rows){
+  var bt=-Infinity, bc=NaN;
+  (rows||[]).forEach(function(c){
+    if(c&&isFinite(c.t)&&c.t>=bt&&isFinite(c.c)){ bt=c.t; bc=c.c; }
+  });
+  return bc;
+}
 function identityOkRows(anchor,rows){
   if(!anchor) return true;
   if(!rows||!rows.length) return false;
-  return identityOkPrice(anchor,rows[rows.length-1].c);
+  return identityOkPrice(anchor,newestClose(rows));
+}
+/* Venue-dislocation guard (Allan, Dec 15: "Fix rsi
+   data"): against a live FEED anchor — an open
+   position's or armed order's own venue price — a
+   candle set whose newest close sits >2% away is a
+   dislocated venue's data (Gate/Bitget EVAA ~$0.500 vs
+   Wan's MEXC $0.480), not Wan's market: chart price,
+   RSI, tags and the chevron candle would all read the
+   wrong venue against Wan's orders. Such a set is held
+   as a last-resort fallback like the dead-volume set —
+   never crowned while an in-band venue may still
+   answer, drawn only if none does, named honestly.
+   Non-feed anchors (MARKET / snapshot / stock) keep
+   the wide same-symbol-stranger band only: no feed
+   price, no 2% rule (LIT protection unchanged). */
+function feedDislocated(anchor,rows){
+  if(!anchor||!anchor.feed||!(anchor.price>0)||!rows||!rows.length) return false;
+  var c=newestClose(rows);
+  return c>0&&isFinite(c)&&Math.abs(c/anchor.price-1)>0.02;
+}
+/* Timeframe truth (Dec 15): a live set whose bar spacing
+   does not match the selected timeframe must not win
+   as that timeframe — RSI must never compute on
+   wrong-timeframe candles dressed as the chosen tf.
+   Same 0.75x–1.35x rule cleanObRows enforces for the
+   order blocks, read through csStep on a time-sorted
+   copy (descending venues included; a sparse real set
+   on the true grid still passes, csStep reads the grid
+   under its gaps). Calendar bars (1mo / 1y / All) and
+   the DEX set — which labels its actual timeframe in
+   the status note when it substitutes — are exempt at
+   the call site. */
+function tfSpacingOk(rows,spanMs){
+  if(!rows||rows.length<3||!(spanMs>0)) return true;
+  var sorted=rows.slice().sort(function(a,b){ return a.t-b.t; });
+  var step=csStep(sorted);
+  return step>spanMs*0.75&&step<spanMs*1.35;
+}
+if(typeof window!=="undefined"){
+  window.__wanFeedDislocated=feedDislocated;
+  window.__wanTfSpacingOk=tfSpacingOk;
+  window.__wanIdentityAnchor=identityAnchor;
 }
 /* A series already on screen that fails the identity anchor
    (the wrong-asset set a refresh inherited) comes off at
@@ -15960,8 +16055,25 @@ function loadCandles(){
       {name:"Bitget futures", run:function(){ return get("https://api.bitget.com/api/v2/mix/market/candles?symbol="+fut+"USDT&productType=USDT-FUTURES&granularity="+BITGET_FUT_TF[itv]+"&limit="+lim,function(d){ if(!d||d.code!=="00000"||!d.data) throw 0; return d.data.map(mapBitget); }); }}
     ];
   } else {
+    /* MEXC spot via proxy too (Allan, Dec 15: "Fix rsi
+       data"): MEXC's spot host sends no CORS header, so
+       the direct call is refused in the browser and the
+       race fell through to whichever venue answered —
+       Gate.io/Bitget EVAA, dislocated ~4% above Wan's
+       MEXC market, so price/RSI/tags/chevron all read
+       the wrong venue. Same fix as MEXC futures
+       (§5.152): the same real MEXC candles also ride
+       the corsproxy transport the page already uses,
+       under the same source name "MEXC" — direct first,
+       proxy second in preference order — so the lock,
+       tick feed and status line behave identically
+       whichever route answered. KuCoin, whose candle
+       host likewise sends no CORS header, gets the
+       same direct-then-proxy pair below. */
+    var mexcSpotUrl="https://api.mexc.com/api/v3/klines?symbol="+base+"USDT&interval="+MEXC_TF[itv]+"&limit="+lim;
     sources=[
-      {name:"MEXC", run:function(){ return get("https://api.mexc.com/api/v3/klines?symbol="+base+"USDT&interval="+MEXC_TF[itv]+"&limit="+lim,function(d){ return d.map(mapMexc); }); }},
+      {name:"MEXC", run:function(){ return get(mexcSpotUrl,function(d){ return d.map(mapMexc); }); }},
+      {name:"MEXC", run:function(){ return get("https://corsproxy.link/?"+encodeURIComponent(mexcSpotUrl),function(d){ return d.map(mapMexc); }); }},
       {name:"Binance", run:function(){ return get("https://data-api.binance.vision/api/v3/klines?symbol="+base+"USDT&interval="+BINANCE_TF[itv]+"&limit="+lim,function(d){ return d.map(mapBinance); }); }},
       {name:"OKX", run:function(){ return get("https://www.okx.com/api/v5/market/candles?instId="+plain+"-USDT&bar="+OKX_TF[itv]+"&limit="+Math.min(lim,300),function(d){ if(!d||d.code!=="0"||!d.data) throw 0; return d.data.map(mapOkx); }); }},
       {name:"Crypto.com", run:function(){ return get("https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name="+plain+"_USDT&timeframe="+CRYPTO_TF[itv]+"&count="+lim,function(d){ if(!d||d.code!==0||!d.result||!d.result.data) throw 0; return d.result.data.map(mapCrypto); }); }}
@@ -15976,9 +16088,18 @@ function loadCandles(){
     if(KRAKEN_TF[itv]) sources.push(
       {name:"Kraken", run:function(){ return get("https://api.kraken.com/0/public/OHLC?pair="+(plain==="BTC"?"XBT":plain)+"USD&interval="+KRAKEN_TF[itv],function(d){ return mapKraken(d).slice(-lim); }); }}
     );
-    if(KUCOIN_TF[itv]) sources.push(
-      {name:"KuCoin", run:function(){ return get("https://api.kucoin.com/api/v1/market/candles?type="+KUCOIN_TF[itv]+"&symbol="+plain+"-USDT",function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }}
-    );
+    if(KUCOIN_TF[itv]){
+      /* KuCoin direct, then via proxy (Dec 15 EVAA fix,
+         same as MEXC spot above): its candle host sends
+         no CORS header either, so in the browser KuCoin
+         — in-band with MEXC on EVAA — could never answer
+         and the dislocated venues won by default. */
+      var kucoinUrl="https://api.kucoin.com/api/v1/market/candles?type="+KUCOIN_TF[itv]+"&symbol="+plain+"-USDT";
+      sources.push(
+        {name:"KuCoin", run:function(){ return get(kucoinUrl,function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }},
+        {name:"KuCoin", run:function(){ return get("https://corsproxy.link/?"+encodeURIComponent(kucoinUrl),function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }}
+      );
+    }
     sources.push(
       {name:"Gate.io", run:function(){ return get("https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+plain+"_USDT&interval="+GATE_TF[itv]+"&limit="+lim,function(d){ return d.map(mapGate); }); }},
       {name:"Bitget", run:function(){ return get("https://api.bitget.com/api/v2/spot/market/candles?symbol="+plain+"USDT&granularity="+BITGET_TF[itv]+"&limit="+lim,function(d){ if(!d||d.code!=="00000"||!d.data) throw 0; return d.data.map(mapBitget); }); }}
@@ -16155,7 +16276,7 @@ function loadCandles(){
     }
     if(!sources.length||sources[0].name!==stickySrc) stickySrc=null;
   }
-  var settled=false, started=0, failed=0, deadVol=null, shortSet=null, thinSet=null;
+  var settled=false, started=0, failed=0, deadVol=null, shortSet=null, thinSet=null, dislocatedSet=null;
   /* Enough history to fill the terminal (Allan, Dec 13,
      "Same" — SKY 15M's series began halfway across the
      window): the resting view shows 60 candles with RSI(14)
@@ -16260,6 +16381,16 @@ function loadCandles(){
          venue, never invented minutes to fill the flats. */
       else if(thinSet&&(thinSet.rows.length>=(panel.candles?panel.candles.length:0)||panel._snap))
         useCandles(thinSet.rows,thinSet.name);
+      /* The dislocated-venue set (Dec 15 EVAA) draws only
+         when no in-band venue answered at all — real
+         candles, named as their venue, never crowned
+         over Wan's own market while that may still
+         answer. It beats the dead-volume set: it is a
+         live, traded market, just not Wan's. */
+      else if(dislocatedSet&&(dislocatedSet.rows.length>=(panel.candles?panel.candles.length:0)||panel._snap)){
+        mine._tfNote=(dislocatedSet.name==="GeckoTerminal DEX")?dislocatedSet.tfNote:null;
+        useCandles(dislocatedSet.rows,dislocatedSet.name);
+      }
       /* The dead-volume set is only the last resort when nothing
          better is on screen: over a snapshot with real volume it
          would be a downgrade, so the snapshot stays, labelled,
@@ -16288,11 +16419,46 @@ function loadCandles(){
       if(settled) return;
       if(stagger) clearTimeout(stagger);
       var grouped=(monthly&&!(s.name==="GeckoTerminal DEX"&&mine._dexNoGroup))?groupYearly(rows):rows;
+      /* Time order first (Dec 15): KuCoin / OKX / Coinbase
+         answer newest-first, and every guard below —
+         identity, staleness, dead/thin last-60 — reads
+         the set's end as its newest candle. Unsorted,
+         those venues were judged on their oldest close
+         and held as stale/dead no matter how live they
+         were (KuCoin EVAA, in-band with MEXC, could
+         never win). useCandles sorts again on landing;
+         sorting here makes the guards honest. */
+      grouped=grouped.slice().sort(function(a,b){ return a.t-b.t; });
       /* Same-symbol stranger (Binance LIT = Litentry on the
          Lighter chart): this source fails identity, so it
          does not win, is not kept as a fallback, and the
          race moves on to the next venue. */
       if(!identityOkRows(anchor,grouped)){ sourceDone(); return; }
+      /* Timeframe truth (Dec 15): spacing that does not
+         match the selected timeframe never wins as that
+         timeframe — RSI must not compute on
+         wrong-timeframe candles dressed as the chosen
+         tf. Calendar bars and the DEX set (which labels
+         its actual timeframe when it substitutes) are
+         exempt; a wrong-spacing set is refused whole,
+         not kept as a fallback. */
+      var tfSpanMs0=3600000;
+      for(var tfi0=0;tfi0<TFS.length;tfi0++) if(TFS[tfi0][0]===tf) tfSpanMs0=TFS[tfi0][1]*1000;
+      if(!monthly&&tf!=="1mo"&&s.name!=="GeckoTerminal DEX"
+         &&!tfSpacingOk(grouped,tfSpanMs0)){ sourceDone(); return; }
+      /* Venue dislocation (Dec 15 EVAA): >2% from Wan's
+         feed price (position or armed order) is another
+         venue's market — held as the last-resort
+         fallback, never crowned while an in-band venue
+         (MEXC/KuCoin via proxy) may still answer, so a
+         venue lock stored on Gate/Bitget hands over to
+         Wan's venue on this load instead of trapping the
+         chart, RSI included, on the wrong prices. */
+      if(feedDislocated(anchor,grouped)){
+        if(!dislocatedSet||grouped.length>dislocatedSet.rows.length)
+          dislocatedSet={rows:grouped,name:s.name,tfNote:mine._tfNote};
+        sourceDone(); return;
+      }
       /* Stale-set guard (Dec 14 real-time check, mirroring
          the scanner's freshness rule): a venue answering
          with candles whose last bar is many bars old is a
@@ -16678,7 +16844,7 @@ function loadObCandles(mine,anchor){
     });
   });
 }
-function cleanObRows(rows,spec,anchor){
+function cleanObRows(rows,spec,anchor,allowDislocated){
   if(!rows||!rows.length) return null;
   rows.forEach(function(c){ if(isFinite(c.t)&&c.t>0&&c.t<1e11) c.t=c.t*1000; });
   rows=rows.filter(function(c){ return isFinite(c.t)&&isFinite(c.o)&&isFinite(c.h)&&isFinite(c.l)&&isFinite(c.c); })
@@ -16691,6 +16857,11 @@ function cleanObRows(rows,spec,anchor){
   });
   if(out.length<30) return null;
   if(!identityOkRows(anchor,out)) return null;
+  /* Venue dislocation (Dec 15 EVAA): blocks read Wan's
+     venue too — a set >2% from the feed price is held
+     by the race as a last-resort fallback, never
+     crowned while an in-band venue may answer. */
+  if(!allowDislocated&&feedDislocated(anchor,out)) return null;
   /* Right timeframe, really: the average spacing must match the
      bar size, so no other timeframe is ever dressed as 4H/15M. */
   var step=csStep(out);
@@ -16749,8 +16920,15 @@ function fetchObSet(mine,anchor,spec){
       {name:"Bitget futures", run:function(){ return get("https://api.bitget.com/api/v2/mix/market/candles?symbol="+fut+"USDT&productType=USDT-FUTURES&granularity="+BITGET_FUT_TF[itv]+"&limit="+lim,function(d){ if(!d||d.code!=="00000"||!d.data) throw 0; return d.data.map(mapBitget); }); }}
     ];
   } else {
+    /* MEXC spot direct, then via proxy — the Dec 15 EVAA
+       fix, same as the chart race: without the proxy
+       route the blocks read a dislocated venue's levels
+       while Wan's orders sit on MEXC. KuCoin gets the
+       same pair below. */
+    var mexcObSpotUrl="https://api.mexc.com/api/v3/klines?symbol="+base+"USDT&interval="+MEXC_TF[itv]+"&limit="+lim;
     sources=[
-      {name:"MEXC", run:function(){ return get("https://api.mexc.com/api/v3/klines?symbol="+base+"USDT&interval="+MEXC_TF[itv]+"&limit="+lim,function(d){ return d.map(mapMexc); }); }},
+      {name:"MEXC", run:function(){ return get(mexcObSpotUrl,function(d){ return d.map(mapMexc); }); }},
+      {name:"MEXC", run:function(){ return get("https://corsproxy.link/?"+encodeURIComponent(mexcObSpotUrl),function(d){ return d.map(mapMexc); }); }},
       {name:"Binance", run:function(){ return get("https://data-api.binance.vision/api/v3/klines?symbol="+base+"USDT&interval="+BINANCE_TF[itv]+"&limit="+lim,function(d){ return d.map(mapBinance); }); }},
       {name:"OKX", run:function(){ return get("https://www.okx.com/api/v5/market/candles?instId="+plain+"-USDT&bar="+OKX_TF[itv]+"&limit="+lim,function(d){ if(!d||d.code!=="0"||!d.data) throw 0; return d.data.map(mapOkx); }); }},
       {name:"Crypto.com", run:function(){ return get("https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name="+plain+"_USDT&timeframe="+CRYPTO_TF[itv]+"&count="+lim,function(d){ if(!d||d.code!==0||!d.result||!d.result.data) throw 0; return d.result.data.map(mapCrypto); }); }}
@@ -16759,9 +16937,11 @@ function fetchObSet(mine,anchor,spec){
     if(itv==="15m") sources.push(
       {name:"Coinbase", run:function(){ return get("https://api.exchange.coinbase.com/products/"+plain+"-USD/candles?granularity="+COINBASE_TF[itv],function(d){ if(!Array.isArray(d)) throw 0; return d.slice(0,lim).map(mapCoinbase); }); }}
     );
+    var kucoinObUrl="https://api.kucoin.com/api/v1/market/candles?type="+KUCOIN_TF[itv]+"&symbol="+plain+"-USDT";
     sources.push(
       {name:"Kraken", run:function(){ return get("https://api.kraken.com/0/public/OHLC?pair="+(plain==="BTC"?"XBT":plain)+"USD&interval="+KRAKEN_TF[itv],function(d){ return mapKraken(d).slice(-lim); }); }},
-      {name:"KuCoin", run:function(){ return get("https://api.kucoin.com/api/v1/market/candles?type="+KUCOIN_TF[itv]+"&symbol="+plain+"-USDT",function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }},
+      {name:"KuCoin", run:function(){ return get(kucoinObUrl,function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }},
+      {name:"KuCoin", run:function(){ return get("https://corsproxy.link/?"+encodeURIComponent(kucoinObUrl),function(d){ if(!d||d.code!=="200000"||!d.data) throw 0; return d.data.slice(0,lim).map(mapKucoin); }); }},
       {name:"Gate.io", run:function(){ return get("https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+plain+"_USDT&interval="+GATE_TF[itv]+"&limit="+lim,function(d){ return d.map(mapGate); }); }},
       {name:"Bitget", run:function(){ return get("https://api.bitget.com/api/v2/spot/market/candles?symbol="+plain+"USDT&granularity="+BITGET_TF[itv]+"&limit="+lim,function(d){ if(!d||d.code!=="00000"||!d.data) throw 0; return d.data.map(mapBitget); }); }}
     );
@@ -16799,12 +16979,16 @@ function fetchObSet(mine,anchor,spec){
     if(!sources.length||sources[0].name!==obSticky) obSticky=null;
   }
   return new Promise(function(resolve){
-    var settled=false, started=0, failed=0;
+    var settled=false, started=0, failed=0, dislocatedOb=null;
     function done(rows){ if(!settled){ settled=true; resolve(rows||null); } }
     function failOne(){
       failed++;
       if(settled) return;
-      if(failed>=sources.length) done(null); else startNext();
+      /* A dislocated-venue set is the last resort here
+         too: it resolves only when no in-band venue
+         answered, so the bands never sit on another
+         venue's levels while Wan's may still answer. */
+      if(failed>=sources.length) done(dislocatedOb); else startNext();
     }
     function startNext(){
       if(settled||started>=sources.length) return;
@@ -16814,7 +16998,12 @@ function fetchObSet(mine,anchor,spec){
         clearTimeout(stagger);
         if(settled) return;
         var clean=cleanObRows(rows,spec,anchor);
-        if(clean) done(clean); else failOne();
+        if(clean){ done(clean); return; }
+        var held=cleanObRows(rows,spec,anchor,true);
+        if(held&&feedDislocated(anchor,held)
+           &&(!dislocatedOb||held.length>dislocatedOb.length))
+          dislocatedOb=held;
+        failOne();
       },function(){
         clearTimeout(stagger);
         if(!settled) failOne();
@@ -17212,6 +17401,63 @@ function signalChevronPicks(cs){
    the price chart, so the pick stays here and the RSI
    always mirrors it at the same candle, both sides. */
 var CHEV_HALF=5.5, CHEV_H=8; /* one size: gold, purple, chart, RSI */
+/* White price under every confirmed top/bottom chevron
+   (Allan, Dec 15: "Mark each top and bottom with the
+   price, use just white numbers like the one of the
+   left, let the number sit under chevron"): the exact
+   marker-candle high (top) / low (bottom) the chevron
+   tip anchors to, in plain white numbers — no pill, box
+   or border — centred directly under the chevron on
+   BOTH the price chart and the RSI pane (same price
+   both panes, never the RSI value). Same 400 10.5px as
+   the axis/left price numbers and the page's fmtPrice,
+   so precision matches the axis; a dark halo only, for
+   legibility over heat/candles/zones. The number clamps
+   inside its pane: shifted inward at the left/right
+   edges (the chevron itself never moves), and when no
+   room is left under a chevron at the pane floor it
+   nudges up the minimum needed and steps sideways
+   clear of the chevron so it stays fully visible and
+   never covers it. Drawn in the same pass as its
+   chevron, so it moves with pan/zoom/timeframe/token
+   and the 5s redraw exactly with it. Only confirmed
+   chevrons get a number — the Avg-entry chevron keeps
+   its existing look with no second price under it. */
+var CHEV_PRICE_FONT='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+function chevPriceLayout(cx,chevBottom,tw,left,right,paneH){
+  var th=11, x=cx, y=chevBottom+2; /* text top, just under the chevron */
+  var minX=left+tw/2+1, maxX=right-tw/2-1;
+  if(maxX>=minX) x=Math.max(minX,Math.min(maxX,x));
+  else x=(left+right)/2;
+  if(y+th>paneH-1){
+    y=Math.max(1,paneH-1-th);
+    if(y<chevBottom){ /* would cover the chevron: step clear sideways */
+      var need=CHEV_HALF+tw/2+3, candR=cx+need, candL=cx-need;
+      var fitsR=candR<=maxX, fitsL=candL>=minX;
+      if(fitsR&&!fitsL) x=candR;
+      else if(fitsL&&!fitsR) x=candL;
+      else if(fitsR&&fitsL) x=(cx<(left+right)/2)?candR:candL;
+      else if(maxX>=minX) x=Math.max(minX,Math.min(maxX,(cx<(left+right)/2)?candR:candL));
+    }
+  }
+  if(y<1) y=1;
+  return {x:x,y:y};
+}
+function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH){
+  if(!(price>0)||!isFinite(price)) return null;
+  var txt="$"+fmtPrice(price);
+  ctx.save();
+  ctx.font=CHEV_PRICE_FONT; ctx.textAlign="center"; ctx.textBaseline="top";
+  var tw=ctx.measureText(txt).width;
+  var pos=chevPriceLayout(cx,chevBottom,tw,left,right,paneH);
+  ctx.fillStyle="#ffffff";
+  ctx.shadowColor="rgba(0,0,0,0.9)"; ctx.shadowBlur=3;
+  ctx.fillText(txt,pos.x,pos.y);
+  ctx.fillText(txt,pos.x,pos.y);
+  ctx.restore();
+  return {txt:txt,x:pos.x,y:pos.y,w:tw};
+}
+if(typeof window!=="undefined") window.__wanChevPriceLayout=chevPriceLayout;
 function majorSignalPicks(picks,cs,view){
   var candByKind={bottom:[],top:[]};
   /* Candles in view, only for the surpassed-lower-high
@@ -19343,7 +19589,10 @@ function drawField(){
      lower high price
      has broken through —
      gold up, purple down, SAME size (CHEV_HALF/CHEV_H,
-     the exact geometry the RSI pane uses), no label, and
+     the exact geometry the RSI pane uses), each carrying
+     that top/bottom's exact price in plain white numbers
+     centred directly under it (Allan, Dec 15 — no pill
+     or box, chart and RSI alike), and
      NO signal dot anywhere on the chart. This draws the
      exact list picked above (panel._sigChevDrawn), minus
      any pick stacking against the Avg chevron
@@ -19355,23 +19604,31 @@ function drawField(){
   (function(){
     var drawn=sigChevChartPicks(panel._sigChevDrawn||[],panel._avgChevPts||[],
       function(mk){ return {x:xC(mk.k),y:yOf(mk.price)}; });
+    panel._sigChevPriceDrawn=[];
     if(!drawn.length) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     drawn.forEach(function(mk){
-      var bx=xC(mk.k), by=yOf(mk.price);
+      var bx=xC(mk.k), by=yOf(mk.price), chevBottom;
       var col=mk.kind==="bottom"?"#f5b921":(panel.rsiSell||"#b45ae0");
       ctx.fillStyle=col; ctx.strokeStyle=col; ctx.lineWidth=1.2;
       ctx.beginPath();
       if(mk.kind==="bottom"){
         var apexB=by, baseB=apexB+CHEV_H; /* tip exactly on the marker candle's low */
         if(baseB>H-1){ baseB=H-1; apexB=baseB-CHEV_H; }
+        chevBottom=baseB;
         ctx.moveTo(bx,apexB); ctx.lineTo(bx-CHEV_HALF,baseB); ctx.lineTo(bx+CHEV_HALF,baseB);
       }else{
         var apexT=by, baseT=apexT-CHEV_H; /* tip exactly on the marker candle's high */
         if(baseT<1){ baseT=1; apexT=baseT+CHEV_H; }
+        chevBottom=apexT; /* the down chevron's lowest point is its tip */
         ctx.moveTo(bx,apexT); ctx.lineTo(bx-CHEV_HALF,baseT); ctx.lineTo(bx+CHEV_HALF,baseT);
       }
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      /* Allan, Dec 15: that top/bottom's exact price in
+         plain white numbers centred directly under the
+         chevron — bottom and top alike. */
+      var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H);
+      if(pr) panel._sigChevPriceDrawn.push({kind:mk.kind,price:mk.price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:bx,chevBottom:chevBottom});
     });
     ctx.restore();
   })();
@@ -19747,7 +20004,7 @@ function drawRsi(){
      toward the high RSI point from above; below the point
      at the top edge, still down). Chevron only — no dot on
      the line (Allan, Dec 14). */
-  function drawRsiChevron(kind,k,v){
+  function drawRsiChevron(kind,k,v,price){
     var x=xC(k), y=yOf(v);
     if(x<dx||x>dx+fw||y<0||y>H) return;
     /* Actual RSI bottom / top (Allan, Dec 14: "Rsi chart
@@ -19765,16 +20022,28 @@ function drawRsi(){
     var chevCol=(kind==="bottom")?"#f5b921":(panel.rsiSell||"#b45ae0");
     ctx.fillStyle=chevCol; ctx.strokeStyle=chevCol; ctx.lineWidth=1.2;
     ctx.beginPath();
+    var chevBottom;
     if(kind==="bottom"){
       var baseB=y+CHEV_H, apexB=y;
       if(baseB>H-1){ baseB=H-1; apexB=baseB-CHEV_H; }
+      chevBottom=baseB;
       ctx.moveTo(x,apexB); ctx.lineTo(x-CHEV_HALF,baseB); ctx.lineTo(x+CHEV_HALF,baseB);
     }else{
       var baseT=y-CHEV_H, apexT=y;
       if(baseT<1){ baseT=1; apexT=baseT+CHEV_H; }
+      chevBottom=apexT; /* the down chevron's lowest point is its tip */
       ctx.moveTo(x,apexT); ctx.lineTo(x-CHEV_HALF,baseT); ctx.lineTo(x+CHEV_HALF,baseT);
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
+    /* Allan, Dec 15: the same top/bottom price as the
+       chart chevron, plain white numbers centred
+       directly under the RSI chevron — the price of
+       that top/bottom, never the RSI value. Clamped
+       inside the plot field so it never reaches the
+       gutter tags. */
+    var pr=drawChevPrice(ctx,x,chevBottom,price,dx,dx+fw,H);
+    if(pr) (panel._rsiChevPriceDrawn=panel._rsiChevPriceDrawn||[])
+      .push({kind:kind,price:price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:x,chevBottom:chevBottom});
   }
   /* Same candle, same x (Allan, Dec 15, BTC: "rsi signal
      is off"): the RSI chevron sits at the exact marker
@@ -19801,7 +20070,8 @@ function drawRsi(){
     drawnRsi.push({kind:mk.kind,price:mk.price,k:mk.k,current:mk.current,v:v});
   });
   panel._rsiChevDrawn=drawnRsi;
-  drawnRsi.forEach(function(mk){ drawRsiChevron(mk.kind,mk.k,mk.v); });
+  panel._rsiChevPriceDrawn=[];
+  drawnRsi.forEach(function(mk){ drawRsiChevron(mk.kind,mk.k,mk.v,mk.price); });
   ctx.restore();
   /* High/low price tags + 70 / 50 / 30 numbers — ONE shared
      geometry (Allan's locked Dec 13 layout, restored Dec 14
