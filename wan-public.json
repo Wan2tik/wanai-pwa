@@ -1,42 +1,42 @@
 {
-  "generated_at_utc": "2026-12-16T22:01:03.755810+00:00",
+  "generated_at_utc": "2026-12-16T22:12:51.227547+00:00",
   "mode": "paper",
   "positions": [
     {
       "symbol": "LIT/USDT",
       "direction": "long",
-      "current_price": 2.2447,
-      "pnl_pct": 20.02
+      "current_price": 2.2575,
+      "pnl_pct": 20.71
     },
     {
       "symbol": "SOXL_USDT",
       "direction": "long",
-      "current_price": 36.65,
-      "pnl_pct": 22.58
+      "current_price": 36.57,
+      "pnl_pct": 22.31
     },
     {
       "symbol": "SOXL_USDT",
       "direction": "long",
-      "current_price": 36.65,
-      "pnl_pct": 13.89
+      "current_price": 36.57,
+      "pnl_pct": 13.64
     },
     {
       "symbol": "BNB/USDT",
       "direction": "long",
-      "current_price": 427.8,
-      "pnl_pct": 2.57
+      "current_price": 428.71,
+      "pnl_pct": 2.78
     },
     {
       "symbol": "BTC/USDT",
       "direction": "long",
-      "current_price": 43992.56,
-      "pnl_pct": 0.96
+      "current_price": 44005.02,
+      "pnl_pct": 0.99
     },
     {
       "symbol": "HBAR/USDT",
       "direction": "long",
-      "current_price": 0.04429,
-      "pnl_pct": 0.32
+      "current_price": 0.04456,
+      "pnl_pct": 0.93
     }
   ],
   "totals": {
@@ -44,6 +44,6 @@
     "closed_count": 181,
     "win_rate_pct": 39.78,
     "realised_pnl_usd": 8.33,
-    "open_pnl_usd": 1079.75
+    "open_pnl_usd": 1089.92
   }
 }
