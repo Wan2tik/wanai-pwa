@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="icons/icon-192.png" />
-<meta name="wanai-pwa-version" content="wanai-public-v6-2026-12-16" />
+<meta name="wanai-pwa-version" content="wanai-public-v7-2026-12-16" />
 <meta name="theme-color" content="#000000" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icons/icon-180.png" />
@@ -35,7 +35,7 @@
   header{text-align:center;padding:10px 0 0;background:#000}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cover{display:block;width:min(100%,520px);height:auto;margin:0 auto}
-  /* trade monitor — exact private top look, public-safe rows */
+  /* trade monitor */
   .monitor{background:#000;border:0;border-radius:0;padding:0;margin-top:6px;overflow:hidden}
   .monitor-head{display:flex;align-items:center;gap:14px;min-height:66px;padding:12px 16px;
     background:#050505 url("assets/trade-monitor-header.webp") center/cover no-repeat}
@@ -195,23 +195,16 @@
     </div>
     <div class="monitor-body" id="aboutBody">
       <div class="about-copy">
-        <p><b>Wanai is a disciplined trading terminal</b> built around patience,
-          capital protection, and real market data. It watches the market so the
-          trader does not have to chase it.</p>
-        <p>We believe in <b>quality over quantity</b>: fewer, better decisions,
-          made calmly and checked carefully. If the moment is not right, we do
-          nothing — a quiet day with no trade beats a busy day of poor ones.</p>
-        <p>Everything shown here is <b>paper / dry-run</b> while the approach
-          proves itself. Live trading stays off until then, and nothing on this
-          public page submits an order.</p>
+        <p><b>Wanai</b> is a disciplined trading terminal: patience, capital
+          protection, real data. Paper only.</p>
       </div>
       <div class="principles">
-        <div class="principle"><b>Patience First</b><span>Wait for the market to come to us.</span></div>
-        <div class="principle"><b>Never Chase</b><span>We would rather miss a move than chase one.</span></div>
-        <div class="principle"><b>Capital Protection</b><span>Protecting what we have comes first.</span></div>
+        <div class="principle"><b>Patience First</b><span>Wait for our moment.</span></div>
+        <div class="principle"><b>Never Chase</b><span>Miss it, never chase.</span></div>
+        <div class="principle"><b>Capital Protection</b><span>Protect capital first.</span></div>
         <div class="principle"><b>Quality Over Quantity</b><span>Fewer, better trades.</span></div>
-        <div class="principle"><b>Real Data Only</b><span>Real market data, checked carefully.</span></div>
-        <div class="principle"><b>Paper First</b><span>Paper / dry-run until it proves itself.</span></div>
+        <div class="principle"><b>Real Data Only</b><span>Real data only.</span></div>
+        <div class="principle"><b>Paper First</b><span>Paper first.</span></div>
       </div>
     </div>
   </section>
@@ -224,14 +217,14 @@
       <button type="button" class="chev" id="monitorChev" aria-label="Collapse Trade Monitor" aria-expanded="true">⌄</button>
     </div>
     <div class="monitor-body" id="monitorBody">
-      <p class="since">Quality over quantity. Patience first.</p>
+      <p class="since">Patience first.</p>
       <div class="monitor-grid">
-        <div class="mcell"><div class="k">Mode</div><div class="v">DRY-RUN · Live off</div></div>
+        <div class="mcell"><div class="k">Mode</div><div class="v">Paper · Live off</div></div>
         <div class="mcell"><div class="k">Last Update</div><div class="v" id="snapTime">Dec 16, 2026</div></div>
-        <div class="mcell"><div class="k">Focus</div><div class="v">Patience · Capital protection</div></div>
-        <div class="mcell"><div class="k">View</div><div class="v">Public · View-only</div></div>
-        <div class="mcell"><div class="k">Data</div><div class="v">Real market data</div></div>
-        <div class="mcell"><div class="k">Results</div><div class="v">Paper / dry-run</div></div>
+        <div class="mcell"><div class="k">Focus</div><div class="v">Patience</div></div>
+        <div class="mcell"><div class="k">View</div><div class="v">View-only</div></div>
+        <div class="mcell"><div class="k">Data</div><div class="v">Real data</div></div>
+        <div class="mcell"><div class="k">Results</div><div class="v">Paper</div></div>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Open Positions</div><div class="v" id="stOpen">6</div></div>
@@ -267,14 +260,14 @@
       <button type="button" data-tf="1d">1D</button>
     </div>
     <canvas id="chart" aria-label="Price chart with volume and RSI"></canvas>
-    <p class="chartmsg" id="chartMsg">Loading real market data…</p>
+    <p class="chartmsg" id="chartMsg">Loading…</p>
     <div class="traderow">
       <button type="button" class="buy" data-trade>BUY</button>
       <button type="button" class="sell" data-trade>SELL</button>
       <button type="button" class="sltp" data-trade>SL&amp;TP</button>
       <button type="button" class="rev" data-trade>Reverse</button>
     </div>
-    <p class="viewonly">Public page is view-only — these controls submit nothing. Paper / dry-run only.</p>
+    <p class="viewonly">Public page is view-only — these controls submit nothing. Paper only.</p>
   </section>
 
   <section class="panel" aria-label="Market stats">
@@ -292,13 +285,13 @@
   <div class="cols">
     <section class="panel" aria-label="Open Positions">
       <h2>Open Positions</h2>
-      <p class="sub">Paper / dry-run · tap a position to view its chart</p>
+      <p class="sub">Paper · tap a position to view its chart</p>
       <div id="positions"></div>
     </section>
 
     <section class="panel" aria-label="Market Selection">
       <h2>Market Selection</h2>
-      <p class="sub" id="marketSub">Real public prices · tap to view chart</p>
+      <p class="sub" id="marketSub">Tap to view</p>
       <div class="tabs" id="marketTabs" role="group" aria-label="Market category">
         <button type="button" data-cat="crypto" class="on">Crypto</button>
         <button type="button" data-cat="meme">Meme</button>
@@ -316,8 +309,7 @@
       <button type="button" class="bottom-chev" id="footerChev"
         aria-label="Collapse page footer" aria-expanded="true">⌄</button>
     </div>
-    <p class="footer-info">Wanai public page — view-only. All results shown are paper / dry-run
-      and are not a promise of future performance. Nothing here is financial advice.</p>
+    <p class="footer-info">Wanai · View-only · Paper only · Not financial advice.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -327,8 +319,7 @@
   "use strict";
   var API = "https://api.gateio.ws/api/v4/spot";
 
-  /* Public paper snapshot, Dec 16, 2026, 4:58 PM EST.
-     Public fields only: symbol, direction, current price, P&L %, totals. */
+  /* Public snapshot. */
   var snapshot = {
     generated_at_utc: "2026-12-16T21:58:48.743008+00:00",
     mode: "paper",
@@ -372,8 +363,8 @@
     ]
   };
   var CAT_NOTE = {
-    crypto:"Real public prices · tap to view chart",
-    meme:"Real public prices · tap to view chart",
+    crypto:"Tap to view",
+    meme:"Tap to view",
     stocks:"Tokenized stock prices · tap to view chart",
     commodities:"Tokenized gold prices · tap to view chart"
   };
@@ -409,7 +400,7 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
   }
 
-  /* ---------- public paper snapshot (allowlist fields only) ---------- */
+  /* ---------- public snapshot ---------- */
   function cleanSnapshot(raw){
     if (!raw || typeof raw !== "object") return null;
     var out = { generated_at_utc: String(raw.generated_at_utc || ""),
@@ -815,7 +806,7 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-trade]"), function(btn){
     btn.addEventListener("click", function(){
-      toast("View-only public page — nothing submitted. Paper / dry-run only.");
+      toast("View-only public page — nothing submitted. Paper only.");
     });
   });
   function doSearch(){
@@ -874,6 +865,6 @@
   }, 60000);
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){var swReloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(swReloaded)return;swReloaded=true;window.location.reload();});window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
