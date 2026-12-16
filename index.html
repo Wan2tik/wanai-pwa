@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v12-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v13-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5638,7 +5638,8 @@ function alignOpenOrdersPrice(){
   }
 }
 window.addEventListener("resize",alignOpenOrdersPrice);
-document.getElementById("openOrdersToggle").addEventListener("click",function(){
+var openOrdersToggleEl=document.getElementById("openOrdersToggle");
+if(openOrdersToggleEl) openOrdersToggleEl.addEventListener("click",function(){
   openOrdersOpen=!openOrdersOpen;
   document.getElementById("openOrdersList").hidden=!openOrdersOpen;
   this.innerHTML='<span><span class="oo-h-pre">Open ord</span><span class="oo-h-e">e</span><span>rs</span></span> '+(openOrdersOpen
@@ -5798,6 +5799,7 @@ function renderClosedTradesList(){
   var cc=isFinite(Number(d.closed_count))?Number(d.closed_count):0;
   el.innerHTML='<p class="op-flat">'+cc+' closed paper trades \u00b7 win rate '+(isFinite(Number(d.win_rate_pct))?Number(d.win_rate_pct).toFixed(1)+'%':'\u2014')+' \u00b7 realised '+opMoney(Number(d.realised_pnl_usd)||0)+'</p>';
 }
+var eqFull=null, eqView=null;
 function drawTradesChart(){
   var c=document.getElementById("tradesChart");
   if(!c) return;
@@ -9846,6 +9848,7 @@ function renderPulseSetups(){
       +'<span class="setup-sub"><span class="mono">'+opPrice(Number(t.current_price))+'</span></span></button>';
   }).join("");
 }
+var chg24Busy=false;
 function fetchChg24(){
   if(chg24Busy||document.hidden) return;
   chg24Busy=true;
@@ -12420,7 +12423,7 @@ function startPanel(container,tok){
 
 
 }
-function q(name){ return panel.el.querySelector('[data-p="'+name+'"]'); }
+function q(name){ return panel.el.querySelector('[data-p="'+name+'"]')||document.createElement("div"); }
 
  
 
@@ -23585,6 +23588,6 @@ loadMarketData();
   }
 })();
 </script>
-<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=13").catch(function(){}); }</script>
 </body>
 </html>
