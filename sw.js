@@ -1,5 +1,5 @@
 /* Wanai PWA service worker. */
-const CACHE = "wanai-public-v7-2026-12-16";
+const CACHE = "wanai-public-v8-2026-12-16";
 const SHELL = [
   "./",
   "./index.html",
