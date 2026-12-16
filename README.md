@@ -1,9 +1,9 @@
 # Wanai PWA — Phase 1 (free)
 
-Built Dec 14, 2026 from Wan v619. Dry-run/paper only — no live orders, no paid services.
+Built Dec 14, 2026 from Wan v619. Updated Dec 15, 2026 to Wan Live v14 (view-only public build; live buttons + Ves chat stay in Allan's private Wan Live). Dry-run/paper only — no live orders, no paid services.
 
 ## What's inside
-- `index.html` — Wan v619 terminal, unchanged except PWA head tags, service-worker registration, and a dismissible install banner.
+- `index.html` — Wan Live v14 terminal (Stochastic RSI + divergence, purple/gold top+bottom chevrons), view-only: PWA head tags, service-worker registration, dismissible install banner, and a guard so BUY/SELL/SL&TP/Reverse taps submit nothing here. Ves link button only on Allan's device via ?ves=1 flag (?ves=0 clears); shared links never show it.
 - `manifest.webmanifest` — Wanai, standalone, black theme, 192/512 + maskable icons.
 - `icons/` — app icons (120–512) and iPhone splash screens, from the Wan logo.
 - `sw.js` — offline app shell (cache-first), live market/feed data network-only (never fakes stale prices as live), push handler stub (no push service wired yet).
