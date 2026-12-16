@@ -1,8 +1,5 @@
-/* Wanai PWA service worker — Phase 1 (free, no paid services).
-   Strategy: app shell cache-first (offline open), live market/feed data
-   network-first and never faked — if the network is down, data requests
-   fail honestly and the page shows its stale/snapshot state. */
-const CACHE = "wanai-public-v6-2026-12-16";
+/* Wanai PWA service worker. */
+const CACHE = "wanai-public-v7-2026-12-16";
 const SHELL = [
   "./",
   "./index.html",
@@ -37,14 +34,29 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
 
   const sameOrigin = url.origin === self.location.origin;
-  const isShell = sameOrigin && (
+  const isPage = sameOrigin && (
+    e.request.mode === "navigate" ||
     url.pathname.endsWith("/") ||
-    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/index.html")
+  );
+  const isShell = sameOrigin && (
     url.pathname.endsWith("/offline.html") ||
     url.pathname.endsWith("/manifest.webmanifest") ||
     url.pathname.includes("/icons/") ||
     url.pathname.includes("/assets/")
   );
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request, { cache: "no-store" }).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./index.html", copy));
+        }
+        return res;
+      }).catch(() => caches.match("./index.html", { ignoreSearch: true }))
+    );
+    return;
+  }
 
   if (isShell) {
     // Cache-first for the shell, refresh in background.
