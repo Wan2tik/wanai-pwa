@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="icons/icon-192.png" />
-<meta name="wanai-pwa-version" content="wanai-public-v7-2026-12-16" />
+<meta name="wanai-pwa-version" content="wanai-public-v8-2026-12-16" />
 <meta name="theme-color" content="#000000" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icons/icon-180.png" />
@@ -56,21 +56,19 @@
   .aboutus{margin-top:2px}
   .aboutus .monitor-head{gap:10px}
   .aboutus .monitor-head h2{text-align:left}
-  .liveclock{display:flex;align-items:center;gap:6px;margin-right:-8px;color:#e9e2f5;
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;
-    font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
-  .liveclock .dot{width:8px;height:8px;border-radius:50%;background:#3ecf8e;flex:none;
-    box-shadow:0 0 8px rgba(62,207,142,.9);animation:livepulse 1.6s ease-in-out infinite}
-  .liveclock time{display:inline-block;min-width:10ch;text-align:left}
-  @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .live-clock{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;
+    color:#eafff3;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:13px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .live-clock .dot{width:8px;height:8px;border-radius:50%;background:var(--up);flex:none;
+    box-shadow:0 0 0 0 rgba(62,207,142,.55);animation:livePulse 1.8s ease-out infinite}
+  .live-clock .clock-time{display:inline-block;min-width:11ch;text-align:right}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.55)}70%{box-shadow:0 0 0 7px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+  @media (prefers-reduced-motion:reduce){.live-clock .dot{animation:none}}
   @media (max-width:350px){
     .aboutus .monitor-head{gap:6px;padding:12px}
     .aboutus .monitor-head h2{font-size:17px}
     .aboutus .monitor-head button{font-size:14px}
-    .liveclock{font-size:11px;gap:4px;margin-right:-8px}
   }
-  @media (min-width:760px){.liveclock{margin-right:-4px}}
-  @media (prefers-reduced-motion:reduce){.liveclock .dot{animation:none}}
   .about-copy{max-width:680px}
   .about-copy p{margin:0 0 14px;font-size:16px;line-height:1.65;color:#ece7f5}
   .about-copy p:last-child{margin-bottom:18px}
@@ -99,9 +97,15 @@
   .price{font-size:20px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums}
   .chg{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
   .up{color:var(--up)} .down{color:var(--down)}
-  .tfrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px 10px 10px}
-  .tfrow button{border-radius:9px;border:1px solid var(--line);background:#000;
-    color:var(--muted);font-weight:700;min-height:38px;padding:0}
+  .tfrow{display:flex;align-items:center;gap:8px;padding:8px 10px 10px}
+  .tfrow button{flex:1 1 0;min-width:0;border-radius:9px;border:1px solid var(--line);background:#000;
+    color:var(--muted);font-weight:700;min-height:38px;padding:0;white-space:nowrap}
+  .tf-live{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+  .fav-star{color:#f0a81c;font-size:20px;line-height:1;flex:none}
+  @media (max-width:520px){.tfrow{gap:5px;padding-left:8px;padding-right:8px}.tfrow button{font-size:12px}.tf-live{gap:5px}.fav-star{font-size:18px}.live-clock{font-size:11.5px;gap:5px}}
+  @media (max-width:360px){.tfrow{gap:4px;padding-left:6px;padding-right:6px}.tfrow button{font-size:12px}.tf-live{gap:4px}.fav-star{font-size:16px}.live-clock{font-size:10.5px;gap:4px}.live-clock .dot{width:7px;height:7px}}
+  @media (max-width:330px){.tfrow{gap:3px}.tfrow button{font-size:11px}.tf-live{gap:3px}.fav-star{font-size:14px}.live-clock{font-size:9.5px;gap:3px}}
+  @media (min-width:760px){.fav-star{font-size:22px}.live-clock{font-size:15px}}
   .tfrow button.on{color:#14100a;background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold)}
   canvas#chart{display:block;width:100%;height:460px;background:#07060d}
   .chartmsg{text-align:center;color:var(--muted);font-size:12.5px;margin:0;padding:8px 10px 2px}
@@ -191,7 +195,6 @@
       <h2>About Us</h2>
       <button type="button" id="aboutHide" aria-expanded="true">Hide</button>
       <button type="button" class="chev" id="aboutChev" aria-label="Collapse About Us" aria-expanded="true">⌄</button>
-      <span class="liveclock" aria-label="Live clock"><span class="dot" aria-hidden="true"></span>Live&nbsp;·&nbsp;<time id="liveClock"></time></span>
     </div>
     <div class="monitor-body" id="aboutBody">
       <div class="about-copy">
@@ -258,6 +261,7 @@
       <button type="button" data-tf="1h">1H</button>
       <button type="button" data-tf="4h">4H</button>
       <button type="button" data-tf="1d">1D</button>
+      <span class="tf-live"><span class="fav-star" aria-hidden="true">★</span><span class="live-clock" role="timer" aria-label="Current local time"><span class="dot" aria-hidden="true"></span><span>Live&nbsp;·&nbsp;</span><span class="clock-time" id="liveClock">--:--:--</span></span></span>
     </div>
     <canvas id="chart" aria-label="Price chart with volume and RSI"></canvas>
     <p class="chartmsg" id="chartMsg">Loading…</p>
