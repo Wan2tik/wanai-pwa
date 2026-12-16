@@ -2,7 +2,7 @@
    Strategy: app shell cache-first (offline open), live market/feed data
    network-first and never faked — if the network is down, data requests
    fail honestly and the page shows its stale/snapshot state. */
-const CACHE = "wanai-public-v1-2026-12-16";
+const CACHE = "wanai-public-v2-2026-12-16";
 const SHELL = [
   "./",
   "./index.html",
