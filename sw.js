@@ -2,7 +2,7 @@
    Strategy: app shell cache-first (offline open), live market/feed data
    network-first and never faked — if the network is down, data requests
    fail honestly and the page shows its stale/snapshot state. */
-const CACHE = "wanai-public-v3-2026-12-16";
+const CACHE = "wanai-public-v5-2026-12-16";
 const SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,8 @@ const SHELL = [
   "./assets/wan-logo.png",
   "./assets/wanai-cover-clean.jpg",
   "./assets/trade-monitor-header.webp",
-  "./assets/wanai-wordmark-small.webp"
+  "./assets/wanai-wordmark-small.webp",
+  "./assets/wanai-wordmark.webp"
 ];
 
 self.addEventListener("install", (e) => {
