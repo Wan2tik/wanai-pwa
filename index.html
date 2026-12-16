@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v13-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v14-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -6192,7 +6192,7 @@ window.addEventListener("resize",function(){ if(tradesOpen) drawTradesChart(); }
 
 
 
-var OPEN_POS_URL="wan-public.json";
+var OPEN_POS_URL="https://gist.githubusercontent.com/Wan2tik/426bd7316903b175ac80fc41f240b9a1/raw/wan-public.json";
 var openPosBody=document.getElementById("openPosBody");
 var openPosLoaded=false;
  
@@ -6205,7 +6205,7 @@ var openPosData=null;
 
 
 
-var OPEN_POS_SNAPSHOT={"generated_at_utc": "2026-12-16T23:00:37.365185+00:00", "mode": "paper", "positions": [{"symbol": "LIT/USDT", "direction": "long", "current_price": 2.2914, "pnl_pct": 22.52}, {"symbol": "SOXL_USDT", "direction": "long", "current_price": 36.79, "pnl_pct": 23.04}, {"symbol": "SOXL_USDT", "direction": "long", "current_price": 36.79, "pnl_pct": 14.33}, {"symbol": "BNB/USDT", "direction": "long", "current_price": 429.53, "pnl_pct": 2.98}, {"symbol": "BTC/USDT", "direction": "long", "current_price": 43909.51, "pnl_pct": 0.77}, {"symbol": "HBAR/USDT", "direction": "long", "current_price": 0.04451, "pnl_pct": 0.82}], "totals": {"open_count": 6, "closed_count": 181, "win_rate_pct": 39.78, "realised_pnl_usd": 8.33, "open_pnl_usd": 1109.04}};
+var OPEN_POS_SNAPSHOT={"generated_at_utc": "2026-12-16T23:52:45.653515+00:00", "mode": "paper", "positions": [{"symbol": "LIT/USDT", "direction": "long", "current_price": 2.3085, "pnl_pct": 23.44}, {"symbol": "SOXL_USDT", "direction": "long", "current_price": 37.0, "pnl_pct": 23.75}, {"symbol": "SOXL_USDT", "direction": "long", "current_price": 37.0, "pnl_pct": 14.98}, {"symbol": "BNB/USDT", "direction": "long", "current_price": 429.92, "pnl_pct": 3.07}, {"symbol": "BTC/USDT", "direction": "long", "current_price": 43947.78, "pnl_pct": 0.86}, {"symbol": "HBAR/USDT", "direction": "long", "current_price": 0.04446, "pnl_pct": 0.7}], "totals": {"open_count": 6, "closed_count": 181, "win_rate_pct": 39.78, "realised_pnl_usd": 8.33, "open_pnl_usd": 708.24}};
 
 function mapPublicFeed(d){
   var totals=(d&&d.totals)||{};
@@ -23588,6 +23588,6 @@ loadMarketData();
   }
 })();
 </script>
-<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=13").catch(function(){}); }</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=14").catch(function(){}); }</script>
 </body>
 </html>
