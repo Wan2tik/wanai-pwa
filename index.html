@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v20-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v21-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18438,6 +18438,136 @@ function signalCurrentMarkers(cs){
   return out;
 }
 if(typeof window!=="undefined") window.__wanSignalCurrentMarkers=signalCurrentMarkers;
+
+function waveHistoryStateOk(m){
+  var conf=m&&m.wave_confirmation;
+  if(conf){
+    var st=String(conf.state||"").toLowerCase();
+    if(st&&st!=="confirmed"&&st!=="probable") return false;
+    if(conf.legs&&conf.legs.wave_rules===false) return false;
+    if(Array.isArray(conf.rules)&&conf.rules.some(function(r){ return r&&String(r.status||"").toLowerCase()==="fail"; })) return false;
+    if(conf.invalidated===true||conf.rule_failed===true||conf.hard_rule_failed===true) return false;
+  }
+  if(m&&(m.invalidated===true||m.rule_failed===true)) return false;
+  return true;
+}
+function waveHistoryMeta(m){
+  var conf=(m&&m.wave_confirmation)||{}, cyc=conf.cycle||{};
+  return {state:(conf.state!=null?String(conf.state):null),
+    degree:(cyc.degree_timeframe!=null?cyc.degree_timeframe:(conf.degree_timeframe!=null?conf.degree_timeframe:(m&&m.degree_timeframe!=null?m.degree_timeframe:null))),
+    timeframe:(m&&m.timeframe!=null?m.timeframe:(cyc.degree_timeframe!=null?cyc.degree_timeframe:null)),
+    phase:(cyc.phase!=null?cyc.phase:null),
+    position:(cyc.position!=null?cyc.position:null),
+    nextExpected:(cyc.next_expected!=null?cyc.next_expected:null),
+    invalidation:(conf.invalidation!=null?conf.invalidation:null)};
+}
+function waveHistoryPicks(cs){
+  var out=[];
+  if(!panel||!cs||cs.length<2||!signalPanelBases()) return out;
+  var rows=[];
+  if(typeof openOrdersData!=="undefined"&&Array.isArray(openOrdersData)) rows=rows.concat(openOrdersData);
+  if(typeof openPosData!=="undefined"&&openPosData&&Array.isArray(openPosData.open_positions)) rows=rows.concat(openPosData.open_positions);
+  var extra=[];
+  if(typeof openPosData!=="undefined"&&openPosData&&openPosData.markers){
+    var mk0=openPosData.markers;
+    if(Array.isArray(mk0)) mk0.forEach(function(m){ extra.push({symbol:(m&&m.symbol)||null,marker:m}); });
+    else if(typeof mk0==="object") Object.keys(mk0).forEach(function(key){
+      var v=mk0[key];
+      if(Array.isArray(v)) v.forEach(function(m){ extra.push({symbol:(m&&m.symbol)||key,marker:m}); });
+      else if(v&&typeof v==="object") extra.push({symbol:(v.symbol)||key,marker:v});
+    });
+  }
+  rows=rows.concat(extra);
+  var order={W1:1,W2:2,W3:3,W4:4,W5:5,A:6,B:7,C:8,D:9,E:10};
+  var seqName={W1:"1",W2:"2",W3:"3",W4:"4",W5:"5",A:"A",B:"B",C:"C"};
+  rows.forEach(function(t){
+    if(!t||!feedSymMatchesPanel(t.symbol)) return;
+    var markers=[];
+    if(t.marker) markers.push(t.marker);
+    if(Array.isArray(t.markers)) markers=markers.concat(t.markers);
+    markers.forEach(function(m){
+      if(!m||typeof m!=="object"||!waveHistoryStateOk(m)) return;
+      var kind=String(m.kind||"").toLowerCase();
+      if(kind!=="top"&&kind!=="bottom") return;
+      var label=waveEndLabel(m,kind);
+      if(!label||!order[label]) return;
+      var meta=waveHistoryMeta(m);
+      var pick=pickSignalCandle(cs,m);
+      if(pick) out.push({kind:kind,label:label,k:pick.k,price:pick.price,
+        candleTs:(cs[pick.k]?cs[pick.k].t:null),source:"marker",
+        state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
+        phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
+        invalidation:meta.invalidation});
+      var conf=m.wave_confirmation||{};
+      var pivots=conf.pivot_sequence&&Array.isArray(conf.pivot_sequence.pivots)
+        ?conf.pivot_sequence.pivots:null;
+      if(!pivots||!seqName[label]) return;
+      var byName={};
+      pivots.forEach(function(pv){ if(pv&&pv.wave!=null) byName[String(pv.wave)]=pv; });
+      var mine=byName[seqName[label]];
+      if(!mine||String(mine.kind||"").toLowerCase()!==kind) return;
+      var myPrice=Number(mine.price), epPrice=Number(m.ep_price), mPrice=Number(m.price);
+      var ref=(isFinite(epPrice)&&epPrice>0)?epPrice:mPrice;
+      if(!(myPrice>0)||!(ref>0)||Math.abs(myPrice-ref)/ref>0.0001) return;
+      var names=["1","2","3","4","5","A","B","C"];
+      var myIdx=names.indexOf(seqName[label]);
+      var prevK=-1, ok=true, prior=[];
+      for(var i=0;i<myIdx;i++){
+        var pv=byName[names[i]];
+        if(!pv) continue;
+        var pk=String(pv.kind||"").toLowerCase(), pp=Number(pv.price);
+        var plabel=(names[i]>="A")?names[i]:("W"+names[i]);
+        if((pk!=="top"&&pk!=="bottom")||!(pp>0)||shortWaveLabel(plabel,pk,null)!==plabel){ ok=false; break; }
+        var found=-1;
+        for(var k2=prevK+1;k2<cs.length;k2++){
+          if(pick&&k2>=pick.k) break;
+          var ext=(pk==="bottom")?cs[k2].l:cs[k2].h;
+          if(isFinite(ext)&&Math.abs(ext-pp)<=Math.max(1e-9,pp*1e-6)){ found=k2; break; }
+        }
+        if(found<0) continue;
+        prevK=found;
+        prior.push({kind:pk,label:plabel,k:found,price:pp,
+          candleTs:(cs[found]?cs[found].t:null),source:"pivot_sequence",
+          state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
+          phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
+          invalidation:meta.invalidation});
+      }
+      if(ok) out=out.concat(prior);
+    });
+  });
+  out.sort(function(a,b){ return (a.k-b.k)||(order[a.label]-order[b.label]); });
+  var compressed=[];
+  out.forEach(function(x){
+    var last=compressed[compressed.length-1];
+    if(last&&last.label===x.label&&last.kind===x.kind){
+      var better=(x.kind==="bottom")?(x.price<last.price):(x.price>last.price);
+      if(better) compressed[compressed.length-1]=x;
+      return;
+    }
+    compressed.push(x);
+  });
+  return compressed;
+}
+if(typeof window!=="undefined") window.__wanWaveHistoryPicks=waveHistoryPicks;
+function drawWaveHistoryLabel(ctx,x,anchorY,kind,label,left,right,paneH){
+  if(!(x>=left&&x<=right&&anchorY>=0&&anchorY<=paneH)) return null;
+  ctx.save();
+  ctx.font='700 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+  ctx.textAlign="center"; ctx.textBaseline="top";
+  var tw=ctx.measureText(label).width;
+  var cx=x, minX=left+tw/2+1, maxX=right-tw/2-1;
+  if(maxX>=minX) cx=Math.max(minX,Math.min(maxX,cx));
+  var y=(kind==="top")?anchorY-21:anchorY+10;
+  if(y<1||y+11>paneH-1){ ctx.restore(); return null; }
+  ctx.fillStyle="#ffffff";
+  ctx.shadowColor="rgba(0,0,0,0.9)"; ctx.shadowBlur=3;
+  ctx.fillText(label,cx,y);
+  ctx.fillText(label,cx,y);
+  ctx.restore();
+  return {x:cx,y:y,w:tw};
+}
+if(typeof window!=="undefined") window.__wanDrawWaveHistoryLabel=drawWaveHistoryLabel;
+
 function markPicks(cs){
   return signalCurrentMarkers(cs).picks;
 }
@@ -20993,7 +21123,7 @@ function drawField(){
     var edgeDrawn=panel._sigEdgeDrawn||[];
     panel._sigChevPriceDrawn=[];
     panel._sigEdgePriceDrawn=[];
-    if(!drawn.length&&!edgeDrawn.length) return;
+    panel._waveHistoryDrawn=[];
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     drawn.forEach(function(mk){
       var bx=xC(mk.k), by=yOf(mk.price), chevBottom, chevTop;
@@ -21029,8 +21159,14 @@ function drawField(){
       var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H,mk.kind,chevTop,mk.waveLabel,mk.waveStartDirection);
       if(pr) panel._sigChevPriceDrawn.push({kind:mk.kind,k:mk.k,candleTs:(cs[mk.k]?cs[mk.k].t:null),price:mk.price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:bx,apexY:chevBottom,peakY:by,chevTop:chevTop,chevBottom:chevBottom,waveLabel:pr.waveLabel,waveX:pr.waveX,waveY:pr.waveY,markerLabel:(mk.markerLabel!=null?mk.markerLabel:null)});
     });
-     
-
+    waveHistoryPicks(cs).forEach(function(hp){
+      var dup=drawn.some(function(mk){ return mk.k===hp.k&&shortWaveLabel(mk.waveLabel,mk.kind,mk.waveStartDirection)===hp.label; });
+      if(dup) return;
+      if(!(hp.price>=zlo&&hp.price<=zhi)) return;
+      var hx=xC(hp.k), hy=yOf(hp.price);
+      var drawnLabel=drawWaveHistoryLabel(ctx,hx,hy,hp.kind,hp.label,0,fw,H);
+      if(drawnLabel) panel._waveHistoryDrawn.push({kind:hp.kind,label:hp.label,k:hp.k,candleTs:hp.candleTs,price:hp.price,x:drawnLabel.x,y:drawnLabel.y,w:drawnLabel.w,anchorX:hx,anchorY:hy,source:hp.source,state:hp.state,degree:hp.degree,timeframe:hp.timeframe,phase:hp.phase,position:hp.position,nextExpected:hp.nextExpected,invalidation:hp.invalidation});
+    });
     ctx.restore();
   })();
    
@@ -21558,6 +21694,16 @@ function drawRsi(){
   panel._rsiChevDrawn=drawnRsi;
   panel._rsiChevPriceDrawn=[];
   drawnRsi.forEach(function(mk){ drawRsiMark(mk.kind,mk.k,mk.v,mk.price,mk.pickK,mk.waveLabel,mk.markerLabel,mk.waveStartDirection); });
+  panel._rsiWaveHistoryDrawn=[];
+  waveHistoryPicks(all).forEach(function(hp){
+    var dup=drawnRsi.some(function(mk){ return mk.k===hp.k&&mk.waveLabel===hp.label; });
+    if(dup) return;
+    var v=rsi[off+hp.k];
+    if(v==null||!isFinite(v)) return;
+    var hx=xC(hp.k), hy=yOf(v);
+    var drawnLabel=drawWaveHistoryLabel(ctx,hx,hy,hp.kind,hp.label,dx,dx+fw,H);
+    if(drawnLabel) panel._rsiWaveHistoryDrawn.push({kind:hp.kind,label:hp.label,k:hp.k,candleTs:hp.candleTs,price:hp.price,rsi:v,x:drawnLabel.x,y:drawnLabel.y,w:drawnLabel.w,anchorX:hx,anchorY:hy,source:hp.source,state:hp.state,degree:hp.degree,timeframe:hp.timeframe,phase:hp.phase,position:hp.position,nextExpected:hp.nextExpected,invalidation:hp.invalidation});
+  });
    
 
   panel._rsiSigEdgePicks=[];
