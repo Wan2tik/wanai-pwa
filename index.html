@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v19-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v20-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17983,54 +17983,40 @@ function shortWaveLabel(raw,kind,direction){
   if(raw==null) return null;
   var k=(kind==null?null:String(kind).trim().toLowerCase());
   if(k!==null&&k!=="top"&&k!=="bottom") return null;
-  var dir=(direction==null?null:String(direction).trim().toLowerCase());
-  if(dir!==null&&dir!=="up"&&dir!=="down") dir=null;
   var t=String(raw).trim().toUpperCase().replace(/\s+/g," ");
   if(!t) return null;
   var sep="(?:\\s*[\\u00B7.\\-|]\\s*|\\s+)";
   var topTail="(?:(?:"+sep+"(?:TOP TOP|NO REVERSE|REVERSE))|\\s+TOP)*$";
   var botTail="(?:(?:"+sep+"(?:BOTTOM BOTTOM|NO REVERSE|REVERSE))|\\s+BOTTOM)*$";
-  /* Wave marked where it STARTS, trend-aware:
-     uptrend W1-W5 (top W2/W4, bottom W1/W3/W5),
-     downtrend A-E (top A/C/E, bottom B/D).
-     Wrong pairing = none. */
-  var m=t.match(new RegExp("^WAVE ([12345ABC])(?: PULLBACK)? DOWN"+sep+"(TOP|BOTTOM)"));
+  var endTop=/^(W[135]|[BD])$/, endBottom=/^(W[24]|[ACE])$/;
+  if(k==="top"&&endTop.test(t)) return t;
+  if(k==="bottom"&&endBottom.test(t)) return t;
+  if(k===null&&(endTop.test(t)||endBottom.test(t))) return t;
+  var m=t.match(new RegExp("^WAVE ([12345ABCDE])(?: PULLBACK)? (UP|DOWN)"+sep+"(TOP|BOTTOM)"));
   if(m){
-    var dk=m[2].toLowerCase();
+    var dk=m[3].toLowerCase();
     if(k!==null&&k!==dk) return null;
-    var downMap={top:{"1":"A","2":"C","3":"C","4":"E","5":"E","A":"W2","B":"W2","C":"A"},
-                 bottom:{"1":"B","2":"B","3":"D","4":"D","5":"W1","A":"W1","B":"W3","C":"W3"}};
-    return downMap[dk][m[1]]||null;
+    var stateMap={top:{"1":"W1","2":"W1","3":"W3","4":"W3","5":"W5","A":"W5","B":"B","C":"B","D":"D","E":"D"},bottom:{"1":"E","2":"W2","3":"W2","4":"W4","5":"W4","A":"A","B":"A","C":"C","D":"C","E":"E"}};
+    return stateMap[dk][m[1]]||null;
   }
-  if(dir==="down"){
-    if(k==="top"){
-      if(/^[ACE]$/.test(t)) return t;
-      return {"W1":"A","W3":"C","W5":"E","B":"W2"}[t]||null;
-    }
-    if(k==="bottom"){
-      if(/^[BD]$/.test(t)) return t;
-      return {"W2":"B","W4":"D","A":"W1","C":"W3"}[t]||null;
-    }
-    return null;
-  }
-  m=null;
   if(k!=="bottom"){
-    m=t.match(new RegExp("^W([135]) TOP"+topTail));
-    if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
-    m=t.match(new RegExp("^WAVE ([135]) UP"+sep+"TOP"+topTail));
-    if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
-    if(k==="top"&&/^(W[24]|[ACE])$/.test(t)) return t;
+    m=t.match(new RegExp("^W([135]) TOP"+topTail)); if(m) return "W"+m[1];
+    m=t.match(new RegExp("^WAVE ([BD]) TOP"+topTail)); if(m) return m[1];
   }
   if(k!=="top"){
-    m=t.match(new RegExp("^WAVE ([AC]) BOTTOM"+botTail));
-    if(m) return m[1]==="A"?"B":"W1";
-    m=t.match(new RegExp("^WAVE ([AC]) UP"+sep+"BOTTOM"+botTail));
-    if(m) return m[1]==="A"?"B":"W1";
-    if(k==="bottom"&&/^(W[135]|[BD])$/.test(t)) return t;
+    m=t.match(new RegExp("^WAVE ([ACE]) BOTTOM"+botTail)); if(m) return m[1];
+    m=t.match(new RegExp("^W([24]) BOTTOM"+botTail)); if(m) return "W"+m[1];
   }
   return null;
 }
-if(typeof window!=="undefined") window.__wanShortWaveLabel=shortWaveLabel;
+function waveEndLabel(m,kind){
+  if(!m||typeof m!=="object") return null;
+  if(m.wave_label_stale_current===true) return null;
+  var conf=m.wave_confirmation;
+  if(conf&&conf.state==="unclear") return null;
+  return shortWaveLabel(m.wave_end_label,kind,m.wave_end_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_end_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_end_direction);
+}
+if(typeof window!=="undefined"){window.__wanShortWaveLabel=shortWaveLabel;window.__wanWaveEndLabel=waveEndLabel;}
 function pickSignalCandle(cs,m){
   if(!cs||!cs.length||!m||typeof m!=="object"||(m.at_retest_extreme!==true&&m.at_episode_extreme!==true)) return null;
   var kind=String(m.kind||"").toLowerCase();
@@ -18246,8 +18232,8 @@ function pickSignalCandle(cs,m){
     rsiAnchorTsMs:cs[pick].t,
     feedRsiAnchorTsMs:(isFinite(Number(m.rsi_anchor_ts_ms))&&Number(m.rsi_anchor_ts_ms)>0)?Number(m.rsi_anchor_ts_ms):null,
     markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
-    waveLabel:shortWaveLabel(m.wave_start_label,kind,m.wave_start_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_start_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_start_direction),
-    waveStartDirection:(m.wave_start_direction!=null?m.wave_start_direction:null),
+    waveLabel:waveEndLabel(m,kind),
+    waveStartDirection:(m.wave_end_direction!=null?m.wave_end_direction:(m.wave_start_direction!=null?m.wave_start_direction:null)),waveConfirmation:(m.wave_confirmation||null),waveLabelAgeSeconds:(m.wave_label_age_seconds!=null?m.wave_label_age_seconds:null),waveLabelStaleCurrent:m.wave_label_stale_current===true,
     rsiExtreme:(m.rsi_extreme!=null&&isFinite(Number(m.rsi_extreme)))?Number(m.rsi_extreme):null,
     rsiExtremeTsMs:(isFinite(Number(m.rsi_extreme_ts_ms))&&Number(m.rsi_extreme_ts_ms)>0)?Number(m.rsi_extreme_ts_ms):null,
     timeframe:m.timeframe||null,
@@ -18325,8 +18311,8 @@ function markEdge(m,openedUtc){
   return {kind:kind,price:price,k:-1,edge:true,current:false,fresh:false,
     ts:ts,labelTs:ts,anchored:false,
     markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
-    waveLabel:shortWaveLabel(m.wave_start_label,kind,m.wave_start_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_start_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_start_direction),
-    waveStartDirection:(m.wave_start_direction!=null?m.wave_start_direction:null),
+    waveLabel:waveEndLabel(m,kind),
+    waveStartDirection:(m.wave_end_direction!=null?m.wave_end_direction:(m.wave_start_direction!=null?m.wave_start_direction:null)),waveConfirmation:(m.wave_confirmation||null),waveLabelAgeSeconds:(m.wave_label_age_seconds!=null?m.wave_label_age_seconds:null),waveLabelStaleCurrent:m.wave_label_stale_current===true,
     stampedTs:isFinite(stampedTs)?stampedTs:null,
     key:kind+"|edge|"+price+"|"+ts};
 }
