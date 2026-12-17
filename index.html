@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v16-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v17-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19560,10 +19560,7 @@ function drawField(){
      
 
 
-    gaps.forEach(function(g){
-      if(gap&&g.dir==="bull"&&g.low===gap.low&&g.top===gap.top&&g.idx===gap.idx) return;
-      drawGap(g,g===gapBest);
-    });
+    /* single strongest gap line only */
     if(gap){
       var fTop=yOf(gap.top), fBot=yOf(gap.low), fX=xL(gap.midIdx);
       if(fBot>-0.5&&fTop<H+0.5){
