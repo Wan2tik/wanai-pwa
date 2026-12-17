@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v14-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v15-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17988,18 +17988,21 @@ function shortWaveLabel(raw,kind){
   var sep="(?:\\s*[\\u00B7.\\-|]\\s*|\\s+)";
   var topTail="(?:(?:"+sep+"(?:TOP TOP|NO REVERSE|REVERSE))|\\s+TOP)*$";
   var botTail="(?:(?:"+sep+"(?:BOTTOM BOTTOM|NO REVERSE|REVERSE))|\\s+BOTTOM)*$";
+  /* Wave marked where it STARTS: top of W1/W3/W5 starts
+     W2/W4/A, top of B starts C; bottom of W2/W4 starts
+     W3/W5, bottom of A/C starts B/W1. Wrong-kind none. */
   var m=null;
   if(k!=="bottom"){
     m=t.match(new RegExp("^W([135]) TOP"+topTail));
-    if(m) return "W"+m[1];
+    if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
     m=t.match(new RegExp("^WAVE ([135]) UP"+sep+"TOP"+topTail));
-    if(m) return "W"+m[1];
-    if(k==="top"&&/^W[135]$/.test(t)) return t;
+    if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
+    if(k==="top"&&/^(W[24]|[AC])$/.test(t)) return t;
   }
   if(k!=="top"){
     m=t.match(new RegExp("^WAVE ([AC]) BOTTOM"+botTail));
-    if(m) return m[1];
-    if(k==="bottom"&&/^[AC]$/.test(t)) return t;
+    if(m) return m[1]==="A"?"B":"W1";
+    if(k==="bottom"&&/^(W[135]|B)$/.test(t)) return t;
   }
   return null;
 }
@@ -18219,7 +18222,7 @@ function pickSignalCandle(cs,m){
     rsiAnchorTsMs:cs[pick].t,
     feedRsiAnchorTsMs:(isFinite(Number(m.rsi_anchor_ts_ms))&&Number(m.rsi_anchor_ts_ms)>0)?Number(m.rsi_anchor_ts_ms):null,
     markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
-    waveLabel:shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
+    waveLabel:shortWaveLabel(m.wave_start_label,kind)||shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
     rsiExtreme:(m.rsi_extreme!=null&&isFinite(Number(m.rsi_extreme)))?Number(m.rsi_extreme):null,
     rsiExtremeTsMs:(isFinite(Number(m.rsi_extreme_ts_ms))&&Number(m.rsi_extreme_ts_ms)>0)?Number(m.rsi_extreme_ts_ms):null,
     timeframe:m.timeframe||null,
@@ -18297,7 +18300,7 @@ function markEdge(m,openedUtc){
   return {kind:kind,price:price,k:-1,edge:true,current:false,fresh:false,
     ts:ts,labelTs:ts,anchored:false,
     markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
-    waveLabel:shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
+    waveLabel:shortWaveLabel(m.wave_start_label,kind)||shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
     stampedTs:isFinite(stampedTs)?stampedTs:null,
     key:kind+"|edge|"+price+"|"+ts};
 }
@@ -23588,6 +23591,6 @@ loadMarketData();
   }
 })();
 </script>
-<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=14").catch(function(){}); }</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=15").catch(function(){}); }</script>
 </body>
 </html>
