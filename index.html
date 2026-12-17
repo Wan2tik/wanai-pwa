@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v17-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v18-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20146,37 +20146,20 @@ function drawField(){
 
 
 
-    vis.concat(visTp,visSl).sort(function(a,b){ return a.ey-b.ey; }).forEach(function(m,i,arr){
-      var cap=H-9;
-      m.labelY=Math.max(9,Math.min(cap,m.ey));
-      if(i>0){
-        var need=18;
-        if(m.labelY<arr[i-1].labelY+need) m.labelY=Math.min(cap,arr[i-1].labelY+need);
-         
-
-        for(var j=i-1;j>=0;j--){
-          var needNext=18;
-          if(arr[j].labelY<=arr[j+1].labelY-needNext) break;
-          arr[j].labelY=Math.max(9,arr[j+1].labelY-needNext);
-        }
-      }
+    vis.concat(visTp,visSl).forEach(function(m){
+      m.labelY=Math.max(9,Math.min(H-9,m.ey)); m.labelX=4;
     });
+    var leftFont='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    var leftW=null;
     var nAbove=0, nBelow=0, placedOff=[];
     function placeOff(m,price){
       var above=price>zhi;
-      var capOff=H-9;
-      m.labelY=above?9+18*(nAbove++):capOff-18*(nBelow++);
-       
-
-      for(var guard=0;guard<8;guard++){
-        var clash=vis.concat(visTp,visSl,placedOff).some(function(v){
-          var vBot=v.labelY+8, mBot=m.labelY+8;
-          return m.labelY-8<vBot+2&&v.labelY-8<mBot+2;
-        });
-        if(!clash) break;
-        m.labelY+=above?18:-18;
-        if(m.labelY<9||m.labelY>capOff){ m.labelY=Math.max(9,Math.min(capOff,m.labelY)); break; }
-      }
+      var slot=above?nAbove++:nBelow++;
+      var w=sharedLeftW();
+      var perRow=Math.max(1,Math.floor((fw-4)/(w+4)));
+      var row=Math.floor(slot/perRow), col=slot%perRow;
+      m.labelX=4+col*(w+4);
+      m.labelY=above?9+18*row:(H-9)-18*row;
       placedOff.push(m);
     }
     off.forEach(function(m){ placeOff(m,m.ep); });
@@ -20207,8 +20190,6 @@ function drawField(){
       if(ref>=0.01) return v.toFixed(4);
       return fmtPrice(v);
     }
-    var leftFont='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-    var leftW=null;
     function sharedLeftW(){
       if(leftW!=null) return leftW;
       ctx.font=leftFont;
@@ -20244,7 +20225,7 @@ function drawField(){
 
       m.labelY=Math.max(9,Math.min(H-9,m.labelY));
       if(panel._leftLabelYs) panel._leftLabelYs.push(m.labelY);
-      if(panel._leftLabelRects) panel._leftLabelRects.push({x:4,y:m.labelY-8,w:sharedLeftW(),h:16,price:(m.ep!=null?m.ep:(m.tp!=null?m.tp:m.sl))});
+      if(panel._leftLabelRects) panel._leftLabelRects.push({x:(m.labelX||4),y:m.labelY-8,w:sharedLeftW(),h:16,price:(m.ep!=null?m.ep:(m.tp!=null?m.tp:m.sl))});
       ctx.font=leftFont;
       var w=sharedLeftW();
       var letter=suffix?suffix.trim():"";
@@ -20257,15 +20238,15 @@ function drawField(){
       }
       ctx.fillStyle=bg;
       ctx.beginPath();
-      if(ctx.roundRect) ctx.roundRect(4,m.labelY-8,w,16,4); else ctx.rect(4,m.labelY-8,w,16);
+      var lx=m.labelX||4; if(ctx.roundRect) ctx.roundRect(lx,m.labelY-8,w,16,4); else ctx.rect(lx,m.labelY-8,w,16);
       ctx.fill();
       ctx.strokeStyle=border; ctx.lineWidth=1.5; ctx.stroke();
       if(letter){
         ctx.textAlign="left";
         var letterW=ctx.measureText(letter).width;
-        var letterX=4+w-5-letterW;
+        var letterX=lx+w-5-letterW;
         var mainW=ctx.measureText(txt).width;
-        var x0=4+Math.max(4,(letterX-5-4-mainW)/2);
+        var x0=lx+Math.max(4,(letterX-5-lx-mainW)/2);
         ctx.fillStyle=fg;
         ctx.fillText(txt,x0,m.labelY+3.5);
         ctx.fillStyle=suffixFg||fg;
@@ -20274,12 +20255,12 @@ function drawField(){
 
 
           ctx.font='700 '+fontPx.toFixed(1)+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-          letterX=4+w-5-ctx.measureText(letter).width;
+          letterX=lx+w-5-ctx.measureText(letter).width;
         }
         ctx.fillText(letter,letterX,m.labelY+3.5);
       }else{
         ctx.fillStyle=fg; ctx.textAlign="center";
-        ctx.fillText(txt,4+w/2,m.labelY+3.5);
+        ctx.fillText(txt,lx+w/2,m.labelY+3.5);
         ctx.textAlign="left";
       }
     }
@@ -20319,10 +20300,10 @@ function drawField(){
 
 
 
-    function slLabel(m){
+    function slLabel(m,arrow){
       var col=slCfg.col||"#b45ae0";
       var isShort=m.dir==="short";
-      var slTxt="SL $"+scalePrice(m.sl)+(m.count>1?" ×"+m.count:"");
+      var slTxt="SL $"+scalePrice(m.sl)+(m.count>1?" ×"+m.count:"")+(arrow||"");
       leftLabel(m,slTxt,"#000000",col,"#ffffff",isShort?"S":"L",isShort?"#ffffff":"#22c55e",!isShort);
     }
     visSl.forEach(function(m){
