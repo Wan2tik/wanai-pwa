@@ -11578,7 +11578,7 @@ function resetView(){
 
 
   panel.locked=false; syncLockBtn();
-  panel.zoom=1; panel.win=null; panel.twin=null; panel._fit=true; panel._userWin=false; panel._priceScale=false; panel._priceWinOwn=false; panel._autoPrice=false;
+  panel.zoom=1; panel.win=null; panel.twin=null; panel._fit=true; panel._resting=true; panel._userWin=false; panel._priceScale=false; panel._priceWinOwn=false; panel._autoPrice=false;
    
 
 
@@ -11640,7 +11640,7 @@ function syncLockBtn(){
 }
 function commitZoom(keepPaneTime){
   if(!panel) return;
-  cancelSettle(); panel._fit=false; panel._userWin=true; panel._autoPrice=false;
+  cancelSettle(); panel._fit=false; panel._resting=false; panel._userWin=true; panel._autoPrice=false;
   panel.zoom=panel.win&&panel.profile?(panel.profile.hi-panel.profile.lo)/(panel.win.hi-panel.win.lo):1;
    
 
@@ -12247,7 +12247,7 @@ function startPanel(container,tok){
          drawings:(drawStore[zkey]||(drawStore[zkey]=[])),drawHist:(drawHistStore[zkey]||(drawHistStore[zkey]=[])),drawTool:null,drawPend:null,drawPress:null,
          showDrawings:panelPrefs.showDrawings,drawBar:panelPrefs.drawBar,
          drawTrend:panelPrefs.drawTrend,drawHline:panelPrefs.drawHline,drawChan:panelPrefs.drawChan,drawFib:panelPrefs.drawFib,drawPen:panelPrefs.drawPen,drawMeas:panelPrefs.drawMeas,
-         zoom:1,zoomKey:zkey,win:null,twin:null,_fit:true,rsiWin:null,rsiTwin:null,volWin:null,volTwin:null,_rsiTwinOwn:false,_volTwinOwn:false,gateWin:{},_gateScale:{},_gateAuto:{},
+         zoom:1,zoomKey:zkey,win:null,twin:null,_fit:true,_resting:true,rsiWin:null,rsiTwin:null,volWin:null,volTwin:null,_rsiTwinOwn:false,_volTwinOwn:false,gateWin:{},_gateScale:{},_gateAuto:{},
          candles:null,profile:null,price:null,tapPrice:null,tapSlot:null,locked:false,el:container,liqEvents:[],liqLong:0,liqShort:0,
          src:null,lastGood:0,_seriesId:null,obSets:{},_obFetch:{},obs:null};
   zoomKeep.key=zkey; zoomKeep.z=1; zoomKeep.lo=null; zoomKeep.hi=null; zoomKeep.ti0=null; zoomKeep.ti1=null; zoomKeep.fit=true;
@@ -15050,7 +15050,7 @@ function wirePanel(container){
   function panTwin(dxPx,defer){
     if(!panel||!panel.profile||panel.locked||!dxPx) return;
     var n=drawnCount(); if(!n) return;
-    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true;
+    cancelSettle(); panel._panning=true; panel._fit=false; panel._resting=false; panel._userWin=true;
      
 
 
@@ -15118,7 +15118,7 @@ function wirePanel(container){
 
   function panWin(dyPx,defer){
     if(!panel||!panel.profile||panel.locked||!dyPx) return;
-    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true; panel._autoPrice=false;
+    cancelSettle(); panel._panning=true; panel._fit=false; panel._resting=false; panel._userWin=true; panel._autoPrice=false;
     var p=panel.profile, range=p.hi-p.lo;
     var span=panel.win?(panel.win.hi-panel.win.lo):range;  
     var r=wrap.getBoundingClientRect(), H=r.height-CHART_TIME_AXIS_H;
@@ -18528,7 +18528,7 @@ function waveHistoryPicks(cs){
         if(found<0){ ok=false; break; }
         prevK=found;
         prior.push({kind:pk,label:plabel,k:found,price:pp,
-          candleTs:(cs[found]?cs[found].t:null),source:"pivot_sequence",
+          candleTs:(cs[found]?cs[found].t:null),source:"history",
           state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
           phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
           invalidation:meta.invalidation});
@@ -19089,6 +19089,20 @@ function drawField(){
 
 
 
+  /* Resting-load lock: load, token change, timeframe
+     change and double-tap reset open at the resting fit —
+     no earlier price-axis scale or pan rides into it.
+     panel._resting is set on start / reset and cleared by
+     the first pan, pinch, wheel or axis gesture; from then
+     on the chosen window stands where it was put, with no
+     snap-back, until the next token/timeframe change or
+     double-tap. The fit fills the price scale. */
+  if(panel._resting&&!panel.locked&&!panel._panning
+     &&!panel.drawPress&&!panel.drawPend&&!panel.drawTool){
+    panel._fit=true; panel._userWin=false;
+    panel._priceScale=false; panel._priceWinOwn=false;
+    panel._autoPrice=false;
+  }
   var fitted=(panel._fit&&!panel.locked)?fitFullWindow():false;
    
 
@@ -19457,21 +19471,48 @@ function drawField(){
 
 
 
-      ctx.fillStyle=lerpColor(pal.stops,wtt);
+      /* Noise cut: band alpha lowered so candles read on
+         top, and the edge-stretched part outside the
+         profile range fades to near-nothing at the pane
+         edge instead of painting solid across empty scale.
+         Full-pane cover geometry is unchanged — rows still
+         tile the whole pane — only the stretched alpha is
+         capped and faded. The ribbon likewise stays inside
+         the level's real price range. */
+      var inTop=yOf(b.hi), inBot=yOf(b.lo);
+      var segTop=Math.max(yTop,inTop), segBot=Math.min(yBot,inBot);
+      var baseRgb=stopRgb(pal.stops,wtt);
+      var baseA=Math.min(1,(hidden?0.22:0.38)*pulseF);
+      ctx.fillStyle="rgb("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+")";
        
 
 
-      ctx.globalAlpha=Math.min(1,(hidden?0.35:0.55)*pulseF);
-      ctx.fillRect(0,yTop,fw,rowH+0.5);
+      ctx.globalAlpha=baseA;
+      if(segBot>segTop) ctx.fillRect(0,segTop,fw,segBot-segTop+0.5);
+      var fadeA=Math.min(0.14,baseA*0.4).toFixed(3);
+      if(yTop<inTop-0.5){
+        var gUp=ctx.createLinearGradient(0,yTop,0,inTop);
+        gUp.addColorStop(0,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+",0.02)");
+        gUp.addColorStop(1,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+","+fadeA+")");
+        ctx.globalAlpha=1; ctx.fillStyle=gUp;
+        ctx.fillRect(0,yTop,fw,inTop-yTop+0.5);
+      }
+      if(yBot>inBot+0.5){
+        var gDn=ctx.createLinearGradient(0,inBot,0,yBot);
+        gDn.addColorStop(0,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+","+fadeA+")");
+        gDn.addColorStop(1,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+",0.02)");
+        ctx.globalAlpha=1; ctx.fillStyle=gDn;
+        ctx.fillRect(0,inBot,fw,yBot-inBot+0.5);
+      }
        
 
 
 
       ctx.fillStyle=lerpColor(pal.stops,Math.min(1,wtt+0.22));
-      ctx.globalAlpha=(hidden?0.08:0.15)*pulseF;
+      ctx.globalAlpha=(hidden?0.05:0.10)*pulseF;
       ctx.beginPath();
-      waveEdge(yTop,amp,ph,false);
-      waveEdge(yBot,amp,ph,true);
+      waveEdge(segTop,amp,ph,false);
+      waveEdge(segBot,amp,ph,true);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha=1;
@@ -19479,7 +19520,7 @@ function drawField(){
          
 
         ctx.beginPath();
-        waveEdge(yTop,amp,ph,false);
+        waveEdge(segTop,amp,ph,false);
         ctx.strokeStyle=lerpColor(pal.stops,Math.min(1,wtt+0.3));
         ctx.globalAlpha=Math.min(1,0.35*pulseF); ctx.lineWidth=1.3; ctx.stroke(); ctx.globalAlpha=1;
       }
@@ -19487,8 +19528,8 @@ function drawField(){
          
 
         ctx.beginPath();
-        waveEdge(yTop,amp,ph,false);
-        waveEdge(yBot,amp,ph,false);
+        waveEdge(segTop,amp,ph,false);
+        waveEdge(segBot,amp,ph,false);
         ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.stroke();
       }
     } else {
@@ -19496,9 +19537,28 @@ function drawField(){
       var bi=p.maxV?Math.pow((b.vol*share)/p.maxV,1/panel.contrast):0;
       var si=p.maxV?Math.pow((b.vol*(1-share))/p.maxV,1/panel.contrast):0;
       var bsB=hexToRgb(panel.bsBuy||"#9fe870"), bsS=hexToRgb(panel.bsSell||"#ffb26b"), bgR=hexToRgb(panel.chartBg||"#070a16");
-      ctx.fillStyle="rgba("+bsB[0]+","+bsB[1]+","+bsB[2]+","+(0.08+0.85*bi)+")"; ctx.fillRect(0,yTop,bw*share,rowH+0.5);
-      ctx.fillStyle="rgba("+bsS[0]+","+bsS[1]+","+bsS[2]+","+(0.08+0.85*si)+")"; ctx.fillRect(bw*share,yTop,bw*(1-share),rowH+0.5);
-      if(b.vol/p.maxV<panel.hideBelow){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.45)"; ctx.fillRect(0,yTop,fw,rowH+0.5); }  
+      /* Same noise cut as Heat view: lower band alpha, and
+         the edge stretch outside the profile range fades
+         out instead of a solid slab. */
+      var bsInTop=yOf(b.hi), bsInBot=yOf(b.lo);
+      var bsSegTop=Math.max(yTop,bsInTop), bsSegBot=Math.min(yBot,bsInBot);
+      var bsBuyA=0.06+0.55*bi, bsSellA=0.06+0.55*si;
+      if(bsSegBot>bsSegTop){
+        ctx.fillStyle="rgba("+bsB[0]+","+bsB[1]+","+bsB[2]+","+bsBuyA+")"; ctx.fillRect(0,bsSegTop,bw*share,bsSegBot-bsSegTop+0.5);
+        ctx.fillStyle="rgba("+bsS[0]+","+bsS[1]+","+bsS[2]+","+bsSellA+")"; ctx.fillRect(bw*share,bsSegTop,bw*(1-share),bsSegBot-bsSegTop+0.5);
+      }
+      function bsFade(y0,y1,up){
+        [[bsB,0,bw*share,bsBuyA],[bsS,bw*share,bw*(1-share),bsSellA]].forEach(function(sd){
+          var g=ctx.createLinearGradient(0,y0,0,y1);
+          var cap=Math.min(0.12,sd[3]*0.35).toFixed(3);
+          g.addColorStop(0,"rgba("+sd[0][0]+","+sd[0][1]+","+sd[0][2]+","+(up?"0.02":cap)+")");
+          g.addColorStop(1,"rgba("+sd[0][0]+","+sd[0][1]+","+sd[0][2]+","+(up?cap:"0.02")+")");
+          ctx.fillStyle=g; ctx.fillRect(sd[1],y0,sd[2],y1-y0+0.5);
+        });
+      }
+      if(yTop<bsInTop-0.5) bsFade(yTop,bsInTop,true);
+      if(yBot>bsInBot+0.5) bsFade(bsInBot,yBot,false);
+      if(b.vol/p.maxV<panel.hideBelow&&bsSegBot>bsSegTop){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.45)"; ctx.fillRect(0,bsSegTop,fw,bsSegBot-bsSegTop+0.5); }  
     }
     if(panel.view!=="heat"&&b===p.poc&&rowH>3){ ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.strokeRect(0.7,yTop+0.7,fw-1.4,rowH-1.4); }
   }
@@ -19525,7 +19585,7 @@ function drawField(){
       if(gBot<-14||gTop>H+14) return;
       var yMid=(gTop+gBot)/2, gh=(gBot-gTop)*1.6+13;
       var breathe=heatPulse(iv,waveT,heatAnim.on);
-      var aMax=(b===p.poc?0.15:0.10)*breathe;
+      var aMax=(b===p.poc?0.10:0.07)*breathe; /* noise cut: softer glow, candles on top */
       var gg=ctx.createLinearGradient(0,yMid-gh,0,yMid+gh);
       gg.addColorStop(0,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",0)");
       gg.addColorStop(0.5,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+aMax.toFixed(3)+")");
