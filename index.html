@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v23-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v14-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1777,7 +1777,7 @@
     white-space:nowrap; font-variant-numeric:tabular-nums;
     overflow:visible; text-align:center;
     box-sizing:border-box; line-height:1.3; letter-spacing:-.01em; }
-  .cluster-tag{ opacity:.75; position:absolute; right:2px; color:#f5b921; background:#000; border:1px solid #f5b921; font-size:10px;
+  .cluster-tag{ position:absolute; right:2px; color:#f5b921; background:#000; border:1px solid #f5b921; font-size:10px;
     font-weight:700; padding:1px 3px; border-radius:3px; transform:translateY(-50%);
     pointer-events:none; white-space:nowrap; font-variant-numeric:tabular-nums;
     text-align:center;
@@ -10168,7 +10168,7 @@ var drawHistStore={};
 
 
 
-var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,gapOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showGap:false,gapBull:"#90ee90",gapBear:"#90ee90",gapLine:"#90ee90",showOb:false,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,rsiResetDec15:true,rsiZonesExactDec15:true,slPurpleDec15:true,showLiqDots:false,showClusterAlert:false,fadeVol:true,showSweeps:false,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
+var panelPrefs={tf:"1h",chartType:"candles",view:"heat",palette:"goldpurple",contrast:1.6,hideBelow:0.05,settingsOpen:false,hideOpen:false,gapOpen:false,rsiOpen:false,candleOpen:false,chartOpen:false,descOpen:{},favs:{},favTs:{},favOpen:false,customLow:"#7a2ca2",customHigh:"#f5b921",candleUp:"#ffffff",candleDown:"#22d3ee",hollowUp:"#ffffff",hollowDown:"#22d3ee",lineCol:"#ffffff",chartBg:"#070a16",bsBuy:"#9fe870",bsSell:"#ffb26b",priceTagCol:"#ffffff",countCol:"#ffffff",pocCol:"#f5b921",liqLongCol:"#f23645",liqShortCol:"#2f7bff",showGap:false,gapBull:"#90ee90",gapBear:"#90ee90",gapLine:"#90ee90",showOb:false,obCol:"#b45ae0",obOpen:false,showRsi:true,showPos:false,rsiLine:"#22d3ee",rsiBuy:"#f5b921",rsiSell:"#b45ae0",rsiOffX:0,rsiOffY:0,rsiW:100,rsiH:120,chartH:0,volH:60,gateH:80,gateFull:true,rsiResetDec15:true,rsiZonesExactDec15:true,slPurpleDec15:true,showLiqDots:true,showClusterAlert:true,fadeVol:true,showSweeps:false,sweepCol:"#f5b921",alertCol:"#f5b921",heatOpen:false,drawOpen:false,drawBar:true,showDrawings:true,drawTrend:"#f5b921",drawHline:"#4f8ff7",drawChan:"#b45ae0",drawFib:"#22d3ee",drawPen:"#ffffff",drawMeas:"#9fe870",eqUp:"",eqDown:"",eqLive:"",eqWhiteBlue:true,indOpen:false,
 ind:{macd:{on:false,line:"#4f8ff7",signal:"#f0a13c",hist:"#7a2ca2"},ema20:{on:false,col:"#f5b921"},ema50:{on:false,col:"#b45ae0"},ema200:{on:false,col:"#4f8ff7"},sma:{on:false,c50:"#4f8ff7",c200:"#f0a13c"},bb:{on:false,band:"#4f8ff7",mid:"#8a8aa5"},st:{on:false,up:"#26a69a",down:"#f23645"},vol:{on:true,up:"#ffffff",down:"#22d3ee"},atr:{on:false,col:"#f5b921"},stoch:{on:false,k:"#4f8ff7",d:"#f0a13c"},vwap:{on:false,col:"#26a69a"},obv:{on:false,col:"#b45ae0"},avgsold:{on:false,col:"#f0a13c"},wanentry:{on:false,long:"#f5b921",short:"#f5b921"},wantp:{on:false,sell:"#b45ae0",buy:"#f5b921"},wansl:{on:false,col:"#b45ae0"}}};
  
 
@@ -11379,7 +11379,7 @@ function clearStalePaneTwins(){
 function restingFitGuard(cLo,cHi,lo,hi){
   var range=cHi-cLo;
   if(!(range>0)||!(hi>lo)) return [lo,hi];
-  var excess=(hi-lo)-range/0.90;
+  var excess=(hi-lo)-range/0.94;
   if(excess<=0) return [lo,hi];
   var below=Math.max(0,cLo-lo), above=Math.max(0,hi-cHi), tot=below+above;
   if(tot<=0) return [cLo,cHi];
@@ -11510,19 +11510,11 @@ function fitFullWindow(){
   var fieldEl=(typeof q==="function")?q("field"):null;
   var fieldW=(fieldEl&&fieldEl.parentElement&&fieldEl.parentElement.clientWidth)||0;
   var maxFitSpan=fieldW>0?Math.max(60,Math.min(160,Math.round((fieldW-64)/3.2))):90;
-  var baseLo=Infinity, baseHi=-Infinity;
-  for(var bk=kLo;bk<n;bk++){ if(cs[bk].l<baseLo) baseLo=cs[bk].l; if(cs[bk].h>baseHi) baseHi=cs[bk].h; }
   picks.forEach(function(mk){
     var pad=Math.max(6,Math.round((gridSpan(cs)-gridSlot(cs,mk.k))*0.04));
     var pi0=gridSlot(cs,mk.k)-0.5-pad;
     if(pi0<i0&&gridSpan(cs)-Math.max(0,pi0)<=maxFitSpan){
-      var candKLo=Math.min(kLo,Math.max(0,mk.k-pad));
-      var candLo=Infinity, candHi=-Infinity;
-      for(var ck=candKLo;ck<n;ck++){ if(cs[ck].l<candLo) candLo=cs[ck].l; if(cs[ck].h>candHi) candHi=cs[ck].h; }
-      var candRange=candHi-candLo, baseRange=baseHi-baseLo;
-      var scaleLo=Math.min(candLo,mk.price-baseRange*0.01), scaleHi=Math.max(candHi,mk.price+baseRange*0.01);
-      if(!(candRange>0)||!(scaleHi>scaleLo)||candRange/(scaleHi-scaleLo)<0.90) return;
-      i0=Math.max(0,pi0); kLo=candKLo;
+      i0=Math.max(0,pi0); kLo=Math.min(kLo,Math.max(0,mk.k-pad));
     }
   });
   panel._userWin=false; panel._priceScale=false; panel._autoPrice=false; panel._priceWinOwn=false;
@@ -11555,12 +11547,9 @@ function fitFullWindow(){
     if(panel.profile.price>hi&&panel.profile.price<=hi+cRange*0.01) hi=panel.profile.price;
   }
   if(hi>lo) picks.forEach(function(mk){
-    if(gridSlot(cs,mk.k)<i0) return;
-    var nlo=lo, nhi=hi;
-    if(mk.kind==="bottom") nlo=Math.min(lo,mk.price-cRange*0.01);
-    else nhi=Math.max(hi,mk.price+cRange*0.01);
-    if(cRange>0&&(nhi-nlo)>0&&cRange/(nhi-nlo)<0.90) return;
-    lo=nlo; hi=nhi;
+    if(gridSlot(cs,mk.k)<i0) return;  
+    if(mk.kind==="bottom") lo=Math.min(lo,mk.price-cRange*0.01);
+    else hi=Math.max(hi,mk.price+cRange*0.01);
   });
   if(cRange>0){
     var guarded=restingFitGuard(cLo,cHi,lo,hi);
@@ -11589,7 +11578,7 @@ function resetView(){
 
 
   panel.locked=false; syncLockBtn();
-  panel.zoom=1; panel.win=null; panel.twin=null; panel._fit=true; panel._resting=true; panel._userWin=false; panel._priceScale=false; panel._priceWinOwn=false; panel._autoPrice=false;
+  panel.zoom=1; panel.win=null; panel.twin=null; panel._fit=true; panel._userWin=false; panel._priceScale=false; panel._priceWinOwn=false; panel._autoPrice=false;
    
 
 
@@ -11651,7 +11640,7 @@ function syncLockBtn(){
 }
 function commitZoom(keepPaneTime){
   if(!panel) return;
-  cancelSettle(); panel._fit=false; panel._resting=false; panel._userWin=true; panel._autoPrice=false;
+  cancelSettle(); panel._fit=false; panel._userWin=true; panel._autoPrice=false;
   panel.zoom=panel.win&&panel.profile?(panel.profile.hi-panel.profile.lo)/(panel.win.hi-panel.win.lo):1;
    
 
@@ -12258,7 +12247,7 @@ function startPanel(container,tok){
          drawings:(drawStore[zkey]||(drawStore[zkey]=[])),drawHist:(drawHistStore[zkey]||(drawHistStore[zkey]=[])),drawTool:null,drawPend:null,drawPress:null,
          showDrawings:panelPrefs.showDrawings,drawBar:panelPrefs.drawBar,
          drawTrend:panelPrefs.drawTrend,drawHline:panelPrefs.drawHline,drawChan:panelPrefs.drawChan,drawFib:panelPrefs.drawFib,drawPen:panelPrefs.drawPen,drawMeas:panelPrefs.drawMeas,
-         zoom:1,zoomKey:zkey,win:null,twin:null,_fit:true,_resting:true,rsiWin:null,rsiTwin:null,volWin:null,volTwin:null,_rsiTwinOwn:false,_volTwinOwn:false,gateWin:{},_gateScale:{},_gateAuto:{},
+         zoom:1,zoomKey:zkey,win:null,twin:null,_fit:true,rsiWin:null,rsiTwin:null,volWin:null,volTwin:null,_rsiTwinOwn:false,_volTwinOwn:false,gateWin:{},_gateScale:{},_gateAuto:{},
          candles:null,profile:null,price:null,tapPrice:null,tapSlot:null,locked:false,el:container,liqEvents:[],liqLong:0,liqShort:0,
          src:null,lastGood:0,_seriesId:null,obSets:{},_obFetch:{},obs:null};
   zoomKeep.key=zkey; zoomKeep.z=1; zoomKeep.lo=null; zoomKeep.hi=null; zoomKeep.ti0=null; zoomKeep.ti1=null; zoomKeep.fit=true;
@@ -15061,7 +15050,7 @@ function wirePanel(container){
   function panTwin(dxPx,defer){
     if(!panel||!panel.profile||panel.locked||!dxPx) return;
     var n=drawnCount(); if(!n) return;
-    cancelSettle(); panel._panning=true; panel._fit=false; panel._resting=false; panel._userWin=true;
+    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true;
      
 
 
@@ -15129,7 +15118,7 @@ function wirePanel(container){
 
   function panWin(dyPx,defer){
     if(!panel||!panel.profile||panel.locked||!dyPx) return;
-    cancelSettle(); panel._panning=true; panel._fit=false; panel._resting=false; panel._userWin=true; panel._autoPrice=false;
+    cancelSettle(); panel._panning=true; panel._fit=false; panel._userWin=true; panel._autoPrice=false;
     var p=panel.profile, range=p.hi-p.lo;
     var span=panel.win?(panel.win.hi-panel.win.lo):range;  
     var r=wrap.getBoundingClientRect(), H=r.height-CHART_TIME_AXIS_H;
@@ -17757,7 +17746,7 @@ try{ heatReduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-
 function heatPulse(inten,tMs,on,phOff){
   if(!on) return 1;
   var iv=Math.max(0,Math.min(1,+inten||0));
-  var amp=0.025+0.07*Math.pow(iv,1.5);  
+  var amp=0.025+0.155*Math.pow(iv,1.5);  
   return 1+amp*Math.sin((tMs||0)*(2*Math.PI/2600)+iv*2.2+(phOff||0));
 }
 function heatTransK(nowMs){
@@ -17990,7 +17979,7 @@ function signalPanelBases(){
 
 
 
-function shortWaveLabel(raw,kind,direction){
+function shortWaveLabel(raw,kind){
   if(raw==null) return null;
   var k=(kind==null?null:String(kind).trim().toLowerCase());
   if(k!==null&&k!=="top"&&k!=="bottom") return null;
@@ -17999,36 +17988,22 @@ function shortWaveLabel(raw,kind,direction){
   var sep="(?:\\s*[\\u00B7.\\-|]\\s*|\\s+)";
   var topTail="(?:(?:"+sep+"(?:TOP TOP|NO REVERSE|REVERSE))|\\s+TOP)*$";
   var botTail="(?:(?:"+sep+"(?:BOTTOM BOTTOM|NO REVERSE|REVERSE))|\\s+BOTTOM)*$";
-  var endTop=/^(W[135]|[BD])$/, endBottom=/^(W[24]|[ACE])$/;
-  if(k==="top"&&endTop.test(t)) return t;
-  if(k==="bottom"&&endBottom.test(t)) return t;
-  if(k===null&&(endTop.test(t)||endBottom.test(t))) return t;
-  var m=t.match(new RegExp("^WAVE ([12345ABCDE])(?: PULLBACK)? (UP|DOWN)"+sep+"(TOP|BOTTOM)"));
-  if(m){
-    var dk=m[3].toLowerCase();
-    if(k!==null&&k!==dk) return null;
-    var stateMap={top:{"1":"W1","2":"W1","3":"W3","4":"W3","5":"W5","A":"W5","B":"B","C":"B","D":"D","E":"D"},bottom:{"1":"E","2":"W2","3":"W2","4":"W4","5":"W4","A":"A","B":"A","C":"C","D":"C","E":"E"}};
-    return stateMap[dk][m[1]]||null;
-  }
+  var m=null;
   if(k!=="bottom"){
-    m=t.match(new RegExp("^W([135]) TOP"+topTail)); if(m) return "W"+m[1];
-    m=t.match(new RegExp("^WAVE ([BD]) TOP"+topTail)); if(m) return m[1];
+    m=t.match(new RegExp("^W([135]) TOP"+topTail));
+    if(m) return "W"+m[1];
+    m=t.match(new RegExp("^WAVE ([135]) UP"+sep+"TOP"+topTail));
+    if(m) return "W"+m[1];
+    if(k==="top"&&/^W[135]$/.test(t)) return t;
   }
   if(k!=="top"){
-    m=t.match(new RegExp("^WAVE ([ACE]) BOTTOM"+botTail)); if(m) return m[1];
-    m=t.match(new RegExp("^W([24]) BOTTOM"+botTail)); if(m) return "W"+m[1];
+    m=t.match(new RegExp("^WAVE ([AC]) BOTTOM"+botTail));
+    if(m) return m[1];
+    if(k==="bottom"&&/^[AC]$/.test(t)) return t;
   }
   return null;
 }
-function waveEndLabel(m,kind){
-  if(!m||typeof m!=="object") return null;
-  if(m.wave_label_stale_current===true) return null;
-  var conf=m.wave_confirmation;
-  var confState=conf?String(conf.state||"").toLowerCase():"";
-  if(confState!=="confirmed"&&confState!=="completed") return null;
-  return shortWaveLabel(m.wave_end_label,kind,m.wave_end_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_end_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_end_direction);
-}
-if(typeof window!=="undefined"){window.__wanShortWaveLabel=shortWaveLabel;window.__wanWaveEndLabel=waveEndLabel;}
+if(typeof window!=="undefined") window.__wanShortWaveLabel=shortWaveLabel;
 function pickSignalCandle(cs,m){
   if(!cs||!cs.length||!m||typeof m!=="object"||(m.at_retest_extreme!==true&&m.at_episode_extreme!==true)) return null;
   var kind=String(m.kind||"").toLowerCase();
@@ -18243,9 +18218,8 @@ function pickSignalCandle(cs,m){
 
     rsiAnchorTsMs:cs[pick].t,
     feedRsiAnchorTsMs:(isFinite(Number(m.rsi_anchor_ts_ms))&&Number(m.rsi_anchor_ts_ms)>0)?Number(m.rsi_anchor_ts_ms):null,
-    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
-    waveLabel:waveEndLabel(m,kind),
-    waveStartDirection:(m.wave_end_direction!=null?m.wave_end_direction:(m.wave_start_direction!=null?m.wave_start_direction:null)),waveConfirmation:(m.wave_confirmation||null),waveLabelAgeSeconds:(m.wave_label_age_seconds!=null?m.wave_label_age_seconds:null),waveLabelStaleCurrent:m.wave_label_stale_current===true,
+    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
+    waveLabel:shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
     rsiExtreme:(m.rsi_extreme!=null&&isFinite(Number(m.rsi_extreme)))?Number(m.rsi_extreme):null,
     rsiExtremeTsMs:(isFinite(Number(m.rsi_extreme_ts_ms))&&Number(m.rsi_extreme_ts_ms)>0)?Number(m.rsi_extreme_ts_ms):null,
     timeframe:m.timeframe||null,
@@ -18322,9 +18296,8 @@ function markEdge(m,openedUtc){
   var stampedTs=markStampTs(m);
   return {kind:kind,price:price,k:-1,edge:true,current:false,fresh:false,
     ts:ts,labelTs:ts,anchored:false,
-    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
-    waveLabel:waveEndLabel(m,kind),
-    waveStartDirection:(m.wave_end_direction!=null?m.wave_end_direction:(m.wave_start_direction!=null?m.wave_start_direction:null)),waveConfirmation:(m.wave_confirmation||null),waveLabelAgeSeconds:(m.wave_label_age_seconds!=null?m.wave_label_age_seconds:null),waveLabelStaleCurrent:m.wave_label_stale_current===true,
+    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
+    waveLabel:shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
     stampedTs:isFinite(stampedTs)?stampedTs:null,
     key:kind+"|edge|"+price+"|"+ts};
 }
@@ -18450,103 +18423,6 @@ function signalCurrentMarkers(cs){
   return out;
 }
 if(typeof window!=="undefined") window.__wanSignalCurrentMarkers=signalCurrentMarkers;
-
-function waveHistoryStateOk(m){
-  var conf=m&&m.wave_confirmation;
-  if(!conf) return false;
-  if(conf){
-    var st=String(conf.state||"").toLowerCase();
-    if(st!=="confirmed"&&st!=="completed") return false;
-    if(conf.legs&&conf.legs.wave_rules===false) return false;
-    if(Array.isArray(conf.rules)&&conf.rules.some(function(r){ return r&&String(r.status||"").toLowerCase()==="fail"; })) return false;
-    if(conf.invalidated===true||conf.rule_failed===true||conf.hard_rule_failed===true) return false;
-  }
-  if(m&&(m.invalidated===true||m.rule_failed===true)) return false;
-  return true;
-}
-function waveHistoryMeta(m){
-  var conf=(m&&m.wave_confirmation)||{}, cyc=conf.cycle||{};
-  return {state:(conf.state!=null?String(conf.state):null),
-    degree:(cyc.degree_timeframe!=null?cyc.degree_timeframe:(conf.degree_timeframe!=null?conf.degree_timeframe:(m&&m.degree_timeframe!=null?m.degree_timeframe:null))),
-    timeframe:(m&&m.timeframe!=null?m.timeframe:(cyc.degree_timeframe!=null?cyc.degree_timeframe:null)),
-    phase:(cyc.phase!=null?cyc.phase:null),
-    position:(cyc.position!=null?cyc.position:null),
-    nextExpected:(cyc.next_expected!=null?cyc.next_expected:null),
-    invalidation:(conf.invalidation!=null?conf.invalidation:null)};
-}
-function waveHistoryPicks(cs){
-  var out=[];
-  if(!panel||!cs||cs.length<2||!signalPanelBases()) return out;
-  var rows=[];
-  if(typeof openOrdersData!=="undefined"&&Array.isArray(openOrdersData)) rows=rows.concat(openOrdersData);
-  if(typeof openPosData!=="undefined"&&openPosData&&Array.isArray(openPosData.open_positions)) rows=rows.concat(openPosData.open_positions);
-  var extra=[];
-  if(typeof openPosData!=="undefined"&&openPosData&&openPosData.markers){
-    var mk0=openPosData.markers;
-    if(Array.isArray(mk0)) mk0.forEach(function(m){ extra.push({symbol:(m&&m.symbol)||null,marker:m}); });
-    else if(typeof mk0==="object") Object.keys(mk0).forEach(function(key){
-      var v=mk0[key];
-      if(Array.isArray(v)) v.forEach(function(m){ extra.push({symbol:(m&&m.symbol)||key,marker:m}); });
-      else if(v&&typeof v==="object") extra.push({symbol:(v.symbol)||key,marker:v});
-    });
-  }
-  rows=rows.concat(extra);
-  var order={W1:1,W2:2,W3:3,W4:4,W5:5,A:6,B:7,C:8,D:9,E:10};
-  var seqName={W1:"1",W2:"2",W3:"3",W4:"4",W5:"5",A:"A",B:"B",C:"C"};
-  rows.forEach(function(t){
-    if(!t||!feedSymMatchesPanel(t.symbol)) return;
-    var markers=[];
-    if(t.marker) markers.push(t.marker);
-    if(Array.isArray(t.markers)) markers=markers.concat(t.markers);
-    markers.forEach(function(m){
-      if(!m||typeof m!=="object"||!waveHistoryStateOk(m)) return;
-      var kind=String(m.kind||"").toLowerCase();
-      if(kind!=="top"&&kind!=="bottom") return;
-      var label=waveEndLabel(m,kind);
-      if(!label||!order[label]) return;
-      var meta=waveHistoryMeta(m);
-      var pick=pickSignalCandle(cs,m);
-      if(pick) out.push({kind:kind,label:label,k:pick.k,price:pick.price,
-        candleTs:(cs[pick.k]?cs[pick.k].t:null),source:"marker",
-        state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
-        phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
-        invalidation:meta.invalidation});
-    });
-  });
-  out.sort(function(a,b){ return (a.k-b.k)||(order[a.label]-order[b.label]); });
-  var compressed=[];
-  out.forEach(function(x){
-    var last=compressed[compressed.length-1];
-    if(last&&last.label===x.label&&last.kind===x.kind){
-      var better=(x.kind==="bottom")?(x.price<last.price):(x.price>last.price);
-      if(better) compressed[compressed.length-1]=x;
-      return;
-    }
-    compressed.push(x);
-  });
-  return compressed.slice(-2);
-}
-if(typeof window!=="undefined") window.__wanWaveHistoryPicks=waveHistoryPicks;
-function drawWaveHistoryLabel(ctx,x,anchorY,kind,label,left,right,paneH){
-  if(!(x>=left&&x<=right&&anchorY>=0&&anchorY<=paneH)) return null;
-  ctx.save();
-  ctx.font='700 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-  ctx.textAlign="center"; ctx.textBaseline="top";
-  var tw=ctx.measureText(label).width;
-  var cx=x, minX=left+tw/2+1, maxX=right-tw/2-1;
-  if(maxX>=minX) cx=Math.max(minX,Math.min(maxX,cx));
-  var y=(kind==="top")?anchorY-21:anchorY+10;
-  if(y<1) y=anchorY+10;
-  if(y+11>paneH-1) y=anchorY-21;
-  y=Math.max(1,Math.min(paneH-12,y));
-  ctx.fillStyle="#ffffff";
-  ctx.shadowColor="rgba(0,0,0,0.9)"; ctx.shadowBlur=2;
-  ctx.fillText(label,cx,y);
-  ctx.restore();
-  return {x:cx,y:y,w:tw};
-}
-if(typeof window!=="undefined") window.__wanDrawWaveHistoryLabel=drawWaveHistoryLabel;
-
 function markPicks(cs){
   return signalCurrentMarkers(cs).picks;
 }
@@ -18754,25 +18630,22 @@ function chevPriceLayout(cx,chevBottom,tw,left,right,paneH,kind,chevTop,waveLabe
   if(y<1) y=1;
   return {x:x,y:y};
 }
-function fmtChevPrice(price){
-  if(price>=0.01&&price<1) return price.toFixed(5).replace(/0+$/,"").replace(/\.$/,".0");
-  return fmtPrice(price);
-}
-function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH,kind,chevTop,waveLabel,waveDirection){
+function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH,kind,chevTop,waveLabel){
   if(!(price>0)||!isFinite(price)) return null;
-  var txt="$"+fmtChevPrice(price);
-  var wave=shortWaveLabel(waveLabel,kind,waveDirection);
+  var txt="$"+fmtPrice(price);
+  var wave=shortWaveLabel(waveLabel,kind);
   ctx.save();
   ctx.font=CHEV_PRICE_FONT; ctx.textAlign="center"; ctx.textBaseline="top";
   var tw=ctx.measureText(txt).width;
   if(wave){
-    ctx.font='700 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    ctx.font='700 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
     tw=Math.max(tw,ctx.measureText(wave).width);
     ctx.font=CHEV_PRICE_FONT;
   }
   var pos=chevPriceLayout(cx,chevBottom,tw,left,right,paneH,kind,chevTop,wave);
   ctx.fillStyle="#ffffff";
-  ctx.shadowColor="rgba(0,0,0,0.9)"; ctx.shadowBlur=2;
+  ctx.shadowColor="rgba(0,0,0,0.9)"; ctx.shadowBlur=3;
+  ctx.fillText(txt,pos.x,pos.y);
   ctx.fillText(txt,pos.x,pos.y);
    
 
@@ -18780,7 +18653,8 @@ function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH,kind,chevTop,wav
   var waveY=null;
   if(wave){
     waveY=(kind==="top")?pos.y-13:pos.y+13;
-    ctx.font='700 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    ctx.font='700 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    ctx.fillText(wave,pos.x,waveY);
     ctx.fillText(wave,pos.x,waveY);
   }
   ctx.restore();
@@ -19059,20 +18933,6 @@ function drawField(){
 
 
 
-  /* Resting-load lock: load, token change, timeframe
-     change and double-tap reset open at the resting fit —
-     no earlier price-axis scale or pan rides into it.
-     panel._resting is set on start / reset and cleared by
-     the first pan, pinch, wheel or axis gesture; from then
-     on the chosen window stands where it was put, with no
-     snap-back, until the next token/timeframe change or
-     double-tap. The fit fills the price scale. */
-  if(panel._resting&&!panel.locked&&!panel._panning
-     &&!panel.drawPress&&!panel.drawPend&&!panel.drawTool){
-    panel._fit=true; panel._userWin=false;
-    panel._priceScale=false; panel._priceWinOwn=false;
-    panel._autoPrice=false;
-  }
   var fitted=(panel._fit&&!panel.locked)?fitFullWindow():false;
    
 
@@ -19118,22 +18978,12 @@ function drawField(){
   (function(){
     if(!panel.candles||panel.candles.length<2) return;
     var eti0=panel.twin?panel.twin.i0:0, eti1=panel.twin?panel.twin.i1:gridSpan(panel.candles);
-    var evLo=Infinity, evHi=-Infinity;
-    for(var ek=0;ek<panel.candles.length;ek++){
-      var egg=gridSlot(panel.candles,ek);
-      if(egg<eti0||egg>eti1) continue;
-      if(panel.candles[ek].l<evLo) evLo=panel.candles[ek].l;
-      if(panel.candles[ek].h>evHi) evHi=panel.candles[ek].h;
-    }
     signalPicks(panel.candles).picks.forEach(function(mk){
       var eg=gridSlot(panel.candles,mk.k);
       if(eg<eti0||eg>eti1) return;
       var pad=Math.max((zhi-zlo)*0.02,mk.price*0.0005);
-      var nzlo=zlo, nzhi=zhi;
-      if(mk.price<zlo) nzlo=mk.price-pad;
-      if(mk.price>zhi) nzhi=mk.price+pad;
-      if(evHi>evLo&&(nzhi-nzlo)>0&&(evHi-evLo)/(nzhi-nzlo)<0.90) return;
-      zlo=nzlo; zhi=nzhi;
+      if(mk.price<zlo) zlo=mk.price-pad;
+      if(mk.price>zhi) zhi=mk.price+pad;
     });
   })();
    
@@ -19167,8 +19017,9 @@ function drawField(){
 
 
 
-  if(!panel.locked&&!panel._panning
+  if(!panel.locked&&!panel._panning&&!panel._priceScale
      &&!panel.drawPress&&!panel.drawPend&&!panel.drawTool
+     &&(!panel._priceWinOwn||!panel.win||panel._autoPrice)
      &&panel.candles&&panel.candles.length>=2){
     var gti0=panel.twin?panel.twin.i0:0, gti1=panel.twin?panel.twin.i1:gridSpan(panel.candles);
     var gvLo=Infinity, gvHi=-Infinity, gvFirst=Infinity, gvLast=-Infinity;
@@ -19185,7 +19036,7 @@ function drawField(){
 
 
 
-    if(panel.twin&&!panel._userWin&&!panelViewHeld()&&gvLast>gvFirst&&gti1>gti0){
+    if(panel.twin&&!panel._userWin&&gvLast>gvFirst&&gti1>gti0){
       var gSpan=gti1-gti0, gNi0=gti0, gNi1=gti1;
       if(gvFirst-0.5-gti0>gSpan*0.15) gNi0=gvFirst-0.5;
       if(gti1-(gvLast+0.5)>gSpan*0.15) gNi1=gvLast+0.5;
@@ -19196,32 +19047,17 @@ function drawField(){
     }
     if(gvHi>gvLo&&zhi>zlo){
       var gFill=(gvHi-gvLo)/(zhi-zlo);
+      var gBandTop=(zhi-gvHi)/(zhi-zlo), gBandBot=(gvLo-zlo)/(zhi-zlo);
       panel._fitFill=gFill;
-      var gHeld=!!(panel._userWin||panel._priceWinOwn||panel._priceScale||panelViewHeld());
-      var gSpan2=gti1-gti0;
-      var gRolled=gSpan2>0?Math.max(0,gridSpan(panel.candles)-gti1)/gSpan2:0;
-      var gEmpty=gSpan2>0?(Math.max(0,(gvFirst-0.5)-gti0)+Math.max(0,gti1-(gvLast+0.5)))/gSpan2:0;
-      var gDecayed=gFill<0.90&&(gRolled>0.12||gEmpty>0.12);
-      if(gFill<0.90&&(!gHeld||gDecayed)){
+      if(gFill<0.92||gBandTop>0.12||gBandBot>0.12){
         var gPad=(gvHi-gvLo)*0.01;
         zlo=gvLo-gPad; zhi=gvHi+gPad;
-        panel.win={lo:zlo,hi:zhi};
-        if(!gHeld){ panel._priceWinOwn=false; panel._fit=true; }
+        panel.win={lo:zlo,hi:zhi}; panel._priceWinOwn=false;
+        if(panel._userWin) panel._autoPrice=true; else panel._fit=true;
         panel._fitGuardTripped=true;
         panel._fitFill=(gvHi-gvLo)/(zhi-zlo);
       }
     }
-  }
-  if(panel.candles&&panel.candles.length>=2&&zhi>zlo){
-    var fti0=panel.twin?panel.twin.i0:0, fti1=panel.twin?panel.twin.i1:gridSpan(panel.candles);
-    var fvLo=Infinity, fvHi=-Infinity;
-    for(var fk=0;fk<panel.candles.length;fk++){
-      var fg=gridSlot(panel.candles,fk);
-      if(fg<fti0||fg>fti1) continue;
-      if(panel.candles[fk].l<fvLo) fvLo=panel.candles[fk].l;
-      if(panel.candles[fk].h>fvHi) fvHi=panel.candles[fk].h;
-    }
-    if(fvHi>fvLo) panel._fitFill=(fvHi-fvLo)/(zhi-zlo);
   }
   panel._vlo=zlo; panel._vhi=zhi;
    
@@ -19327,37 +19163,6 @@ function drawField(){
   panel._padTop=padTop; panel._padBot=padBot;
   function yOf(price){ return (H-padBot)-((price-zlo)/(zhi-zlo))*(H-padTop-padBot); }
   var priceY=yOf(p.price);
-  var lineCands=[];
-  (function(){
-    var pd=(typeof openPosData!=="undefined"&&openPosData&&Array.isArray(openPosData.open_positions))?openPosData:null;
-    if(pd) pd.open_positions.forEach(function(t){
-      if(!t||!feedSymMatchesPanel(t.symbol)) return;
-      [t.entry!=null?t.entry:(t.entry_px!=null?t.entry_px:(t.avg_px!=null?t.avg_px:(t.average_px!=null?t.average_px:t.open_price))),
-       t.target!=null?t.target:(t.take_profit!=null?t.take_profit:t.tp),
-       t.stop!=null?t.stop:(t.sl_px!=null?t.sl_px:(t.slpx!=null?t.slpx:t.sl))].forEach(function(v){
-        var pv=Number(v);
-        if(pv>0&&pv>=zlo&&pv<=zhi) lineCands.push({y:yOf(pv),pri:0,kind:"position"});
-      });
-    });
-    ["buy","sell","sl","tp1","tp2","tp3"].forEach(function(side){
-      var sv=(typeof bsSetPrice==="function")?bsSetPrice(side):null;
-      if(sv!=null) lineCands.push({y:Math.max(3,Math.min(H-3,yOf(sv))),pri:1,kind:"set"});
-    });
-    if(panel.showGap&&gap&&gap.low>=zlo&&gap.low<=zhi)
-      lineCands.push({y:Math.round(yOf(gap.low))+0.5,pri:2,kind:"gap"});
-    if(priceY>=-0.5&&priceY<=H+0.5)
-      lineCands.push({y:Math.round(priceY)+0.5,pri:3,kind:"live"});
-  })();
-  lineCands.sort(function(a,b){ return a.pri-b.pri; });
-  var lineAccepted=[];
-  lineCands.forEach(function(c){
-    if(lineAccepted.some(function(a){ return Math.abs(a.y-c.y)<=3; })) return;
-    lineAccepted.push(c);
-  });
-  panel._lineAccepted=lineAccepted;
-  function lineClaimed(kind,y){
-    return lineAccepted.some(function(a){ return a.kind===kind&&Math.abs(a.y-y)<=0.6; });
-  }
   ctx.fillStyle=panel.chartBg||"#070a16"; ctx.fillRect(0,0,W,frameH);
   var pal={stops:activeStops(panel.palette)}, cs=panel.candles, colW=slotW;
    
@@ -19496,96 +19301,50 @@ function drawField(){
 
 
 
-      /* Noise cut: band alpha lowered so candles read on
-         top, and the edge-stretched part outside the
-         profile range fades to near-nothing at the pane
-         edge instead of painting solid across empty scale.
-         Full-pane cover geometry is unchanged — rows still
-         tile the whole pane — only the stretched alpha is
-         capped and faded. The ribbon likewise stays inside
-         the level's real price range. */
-      var inTop=yOf(b.hi), inBot=yOf(b.lo);
-      var segTop=Math.max(yTop,inTop), segBot=Math.min(yBot,inBot);
-      var baseRgb=stopRgb(pal.stops,wtt);
-      var baseA=Math.min(0.28,(hidden?0.06:0.08+0.20*inten))*pulseF;
-      ctx.fillStyle="rgb("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+")";
+      ctx.fillStyle=lerpColor(pal.stops,wtt);
        
 
 
-      ctx.globalAlpha=baseA;
-      if(segBot>segTop) ctx.fillRect(0,segTop,fw,segBot-segTop+0.5);
-      var fadeA=Math.min(0.14,baseA*0.4).toFixed(3);
-      if(yTop<inTop-0.5){
-        var gUp=ctx.createLinearGradient(0,yTop,0,inTop);
-        gUp.addColorStop(0,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+",0.02)");
-        gUp.addColorStop(1,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+","+fadeA+")");
-        ctx.globalAlpha=1; ctx.fillStyle=gUp;
-        ctx.fillRect(0,yTop,fw,inTop-yTop+0.5);
-      }
-      if(yBot>inBot+0.5){
-        var gDn=ctx.createLinearGradient(0,inBot,0,yBot);
-        gDn.addColorStop(0,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+","+fadeA+")");
-        gDn.addColorStop(1,"rgba("+baseRgb[0]+","+baseRgb[1]+","+baseRgb[2]+",0.02)");
-        ctx.globalAlpha=1; ctx.fillStyle=gDn;
-        ctx.fillRect(0,inBot,fw,yBot-inBot+0.5);
-      }
+      ctx.globalAlpha=Math.min(1,(hidden?0.7:0.90)*pulseF);
+      ctx.fillRect(0,yTop,fw,rowH+0.5);
        
 
 
 
       ctx.fillStyle=lerpColor(pal.stops,Math.min(1,wtt+0.22));
-      ctx.globalAlpha=(hidden?0.03:0.05)*pulseF;
+      ctx.globalAlpha=(hidden?0.16:0.34)*pulseF;
       ctx.beginPath();
-      waveEdge(segTop,amp,ph,false);
-      waveEdge(segBot,amp,ph,true);
+      waveEdge(yTop,amp,ph,false);
+      waveEdge(yBot,amp,ph,true);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha=1;
-      if(!hidden&&inten>0.70){
+      if(!hidden&&inten>0.45){
          
 
         ctx.beginPath();
-        waveEdge(segTop,amp,ph,false);
+        waveEdge(yTop,amp,ph,false);
         ctx.strokeStyle=lerpColor(pal.stops,Math.min(1,wtt+0.3));
-        ctx.globalAlpha=0.18*pulseF; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
+        ctx.globalAlpha=Math.min(1,0.75*pulseF); ctx.lineWidth=1.3; ctx.stroke(); ctx.globalAlpha=1;
       }
       if(b===p.poc){
          
 
         ctx.beginPath();
-        waveEdge(segTop,amp,ph,false);
-        waveEdge(segBot,amp,ph,false);
-        ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.globalAlpha=0.6; ctx.stroke(); ctx.globalAlpha=1;
+        waveEdge(yTop,amp,ph,false);
+        waveEdge(yBot,amp,ph,false);
+        ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.stroke();
       }
     } else {
       var share=b.vol?b.up/b.vol:0.5, bw=fw;
       var bi=p.maxV?Math.pow((b.vol*share)/p.maxV,1/panel.contrast):0;
       var si=p.maxV?Math.pow((b.vol*(1-share))/p.maxV,1/panel.contrast):0;
       var bsB=hexToRgb(panel.bsBuy||"#9fe870"), bsS=hexToRgb(panel.bsSell||"#ffb26b"), bgR=hexToRgb(panel.chartBg||"#070a16");
-      /* Same noise cut as Heat view: lower band alpha, and
-         the edge stretch outside the profile range fades
-         out instead of a solid slab. */
-      var bsInTop=yOf(b.hi), bsInBot=yOf(b.lo);
-      var bsSegTop=Math.max(yTop,bsInTop), bsSegBot=Math.min(yBot,bsInBot);
-      var bsBuyA=0.04+0.30*bi, bsSellA=0.04+0.30*si;
-      if(bsSegBot>bsSegTop){
-        ctx.fillStyle="rgba("+bsB[0]+","+bsB[1]+","+bsB[2]+","+bsBuyA+")"; ctx.fillRect(0,bsSegTop,bw*share,bsSegBot-bsSegTop+0.5);
-        ctx.fillStyle="rgba("+bsS[0]+","+bsS[1]+","+bsS[2]+","+bsSellA+")"; ctx.fillRect(bw*share,bsSegTop,bw*(1-share),bsSegBot-bsSegTop+0.5);
-      }
-      function bsFade(y0,y1,up){
-        [[bsB,0,bw*share,bsBuyA],[bsS,bw*share,bw*(1-share),bsSellA]].forEach(function(sd){
-          var g=ctx.createLinearGradient(0,y0,0,y1);
-          var cap=Math.min(0.12,sd[3]*0.35).toFixed(3);
-          g.addColorStop(0,"rgba("+sd[0][0]+","+sd[0][1]+","+sd[0][2]+","+(up?"0.02":cap)+")");
-          g.addColorStop(1,"rgba("+sd[0][0]+","+sd[0][1]+","+sd[0][2]+","+(up?cap:"0.02")+")");
-          ctx.fillStyle=g; ctx.fillRect(sd[1],y0,sd[2],y1-y0+0.5);
-        });
-      }
-      if(yTop<bsInTop-0.5) bsFade(yTop,bsInTop,true);
-      if(yBot>bsInBot+0.5) bsFade(bsInBot,yBot,false);
-      if(b.vol/p.maxV<panel.hideBelow&&bsSegBot>bsSegTop){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.45)"; ctx.fillRect(0,bsSegTop,fw,bsSegBot-bsSegTop+0.5); }  
+      ctx.fillStyle="rgba("+bsB[0]+","+bsB[1]+","+bsB[2]+","+(0.08+0.85*bi)+")"; ctx.fillRect(0,yTop,bw*share,rowH+0.5);
+      ctx.fillStyle="rgba("+bsS[0]+","+bsS[1]+","+bsS[2]+","+(0.08+0.85*si)+")"; ctx.fillRect(bw*share,yTop,bw*(1-share),rowH+0.5);
+      if(b.vol/p.maxV<panel.hideBelow){ ctx.fillStyle="rgba("+bgR[0]+","+bgR[1]+","+bgR[2]+",0.45)"; ctx.fillRect(0,yTop,fw,rowH+0.5); }  
     }
-    if(panel.view!=="heat"&&b===p.poc&&rowH>3){ ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.globalAlpha=0.6; ctx.strokeRect(0.7,yTop+0.7,fw-1.4,rowH-1.4); ctx.globalAlpha=1; }
+    if(panel.view!=="heat"&&b===p.poc&&rowH>3){ ctx.strokeStyle=panel.pocCol||"#f5b921"; ctx.lineWidth=1.4; ctx.strokeRect(0.7,yTop+0.7,fw-1.4,rowH-1.4); }
   }
   panel._heatCover=heatRows.cover;
   panel._heatTopHalf=heatRows.topHalf; panel._heatBotHalf=heatRows.botHalf;
@@ -19610,7 +19369,7 @@ function drawField(){
       if(gBot<-14||gTop>H+14) return;
       var yMid=(gTop+gBot)/2, gh=(gBot-gTop)*1.6+13;
       var breathe=heatPulse(iv,waveT,heatAnim.on);
-      var aMax=(b===p.poc?0.05:0.035)*breathe; /* noise cut: softer glow, candles on top */
+      var aMax=(b===p.poc?0.34:0.26)*breathe;
       var gg=ctx.createLinearGradient(0,yMid-gh,0,yMid+gh);
       gg.addColorStop(0,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",0)");
       gg.addColorStop(0.5,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+aMax.toFixed(3)+")");
@@ -19626,8 +19385,8 @@ function drawField(){
    
 
 
-  if(priceY>=-0.5&&priceY<=H+0.5&&lineClaimed("live",Math.round(priceY)+0.5)){
-    ctx.strokeStyle="rgba("+priceRgb[0]+","+priceRgb[1]+","+priceRgb[2]+",0.45)"; ctx.lineWidth=1; ctx.setLineDash([]);
+  if(priceY>=-0.5&&priceY<=H+0.5){
+    ctx.strokeStyle="rgba("+priceRgb[0]+","+priceRgb[1]+","+priceRgb[2]+",0.38)"; ctx.lineWidth=1; ctx.setLineDash([4,4]);
     ctx.beginPath(); ctx.moveTo(0,Math.round(priceY)+0.5); ctx.lineTo(fw,Math.round(priceY)+0.5); ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -19762,32 +19521,31 @@ function drawField(){
       var gold=g.dir==="bull";
       var lineY=Math.round(yOf(gold?g.low:g.top))+0.5;
       ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
-      ctx.fillStyle=gapRgba(gold?bullRgb:bearRgb,0.05);
+      ctx.fillStyle=gold?(gapRgba(bullRgb,strong?0.20:0.08)):(gapRgba(bearRgb,strong?0.26:0.10));
       ctx.fillRect(gX,Math.min(gTop,gBot),Math.max(0,fw-gX),Math.abs(gBot-gTop));
-      var lgRgb=hexToRgb(lineHex);
-      ctx.strokeStyle="rgba("+lgRgb[0]+","+lgRgb[1]+","+lgRgb[2]+",0.7)";
-      if(strong){ ctx.lineWidth=1.4; ctx.setLineDash([6,4]); }
-      else{ ctx.lineWidth=1; ctx.setLineDash([]); ctx.globalAlpha=0.45; }
+      ctx.strokeStyle=lineHex;
+      if(strong){ ctx.lineWidth=2; ctx.setLineDash([]); }
+      else{ ctx.lineWidth=1; ctx.setLineDash([4,4]); }
       ctx.beginPath(); ctx.moveTo(gX,lineY); ctx.lineTo(fw,lineY); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha=1;
+      ctx.setLineDash([]);
       ctx.restore();
     }
      
 
 
-    /* single strongest gap line only */
+    gaps.forEach(function(g){
+      if(gap&&g.dir==="bull"&&g.low===gap.low&&g.top===gap.top&&g.idx===gap.idx) return;
+      drawGap(g,g===gapBest);
+    });
     if(gap){
       var fTop=yOf(gap.top), fBot=yOf(gap.low), fX=xL(gap.midIdx);
       if(fBot>-0.5&&fTop<H+0.5){
         ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
-        ctx.fillStyle=gapRgba(bullRgb,0.05);
+        ctx.fillStyle=gapRgba(bullRgb,0.13);
         ctx.fillRect(fX,Math.min(fTop,fBot),Math.max(0,fw-fX),Math.abs(fBot-fTop));
-        if(lineClaimed("gap",Math.round(fBot)+0.5)){
-          var lineRgb=hexToRgb(lineHex);
-          ctx.strokeStyle="rgba("+lineRgb[0]+","+lineRgb[1]+","+lineRgb[2]+",0.7)"; ctx.lineWidth=1.4; ctx.setLineDash([6,4]);
-          ctx.beginPath(); ctx.moveTo(fX,Math.round(fBot)+0.5); ctx.lineTo(fw,Math.round(fBot)+0.5); ctx.stroke();
-          ctx.setLineDash([]);
-        }
+        ctx.strokeStyle=lineHex; ctx.lineWidth=1.4; ctx.setLineDash([6,4]);
+        ctx.beginPath(); ctx.moveTo(fX,Math.round(fBot)+0.5); ctx.lineTo(fw,Math.round(fBot)+0.5); ctx.stroke();
+        ctx.setLineDash([]);
          
 
 
@@ -19845,9 +19603,9 @@ function drawField(){
       if(y<0) y=0;
       if(y+slimH>H) y=H-slimH;
       ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
-      ctx.fillStyle="rgba("+obRgb[0]+","+obRgb[1]+","+obRgb[2]+","+(strong?0.12:0.07)+")";
+      ctx.fillStyle="rgba("+obRgb[0]+","+obRgb[1]+","+obRgb[2]+","+(strong?0.48:0.30)+")";
       ctx.fillRect(x,y,Math.max(0,fw-x),slimH);
-      ctx.strokeStyle="rgba("+obRgb[0]+","+obRgb[1]+","+obRgb[2]+",0.55)"; ctx.lineWidth=strong?2:1.5; ctx.setLineDash([]);
+      ctx.strokeStyle=obHex; ctx.lineWidth=strong?2:1.5; ctx.setLineDash([]);
       var edgeY=Math.round(b.dir==="bull"?yTop:yBot)+0.5;
       ctx.beginPath(); ctx.moveTo(x,edgeY); ctx.lineTo(fw,edgeY); ctx.stroke();
        
@@ -19879,15 +19637,15 @@ function drawField(){
     var closes=panel.candles.map(function(c){ return c.c; }), off=panel.candles.length-cs.length;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     function oLine(series,color,width,dash){
-      ctx.strokeStyle=color; ctx.lineWidth=1; ctx.globalAlpha=0.55; ctx.lineJoin="round"; ctx.lineCap="round";
-      ctx.setLineDash([]);
+      ctx.strokeStyle=color; ctx.lineWidth=width||1.4; ctx.lineJoin="round"; ctx.lineCap="round";
+      if(dash) ctx.setLineDash(dash);
       ctx.beginPath(); var st=false;
       for(var k=0;k<cs.length;k++){
         var v=series[off+k]; if(v==null){ st=false; continue; }
         var x=xC(k), y=yOf(v);
         if(!st){ ctx.moveTo(x,y); st=true; } else ctx.lineTo(x,y);
       }
-      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+      ctx.stroke(); ctx.setLineDash([]);
     }
     if(ind.bb.on){
       var mid=smaSeries(closes,20), up=[], dn=[], bi2;
@@ -19921,14 +19679,13 @@ function drawField(){
 
 
       var sts=supertrendSeries(panel.candles,10,3);
-      ctx.lineWidth=1; ctx.globalAlpha=0.55; ctx.lineJoin="round"; ctx.lineCap="round";
+      ctx.lineWidth=1.6; ctx.lineJoin="round"; ctx.lineCap="round";
       for(var sk=1;sk<cs.length;sk++){
         var sv0=sts.line[off+sk-1], sv1=sts.line[off+sk];
         if(sv0==null||sv1==null) continue;
         ctx.strokeStyle=sts.dir[off+sk]===1?ind.st.up:ind.st.down;
         ctx.beginPath(); ctx.moveTo(xC(sk-1),yOf(sv0)); ctx.lineTo(xC(sk),yOf(sv1)); ctx.stroke();
       }
-      ctx.globalAlpha=1;
     }
     if(ind.vwap.on) oLine(vwapSeries(panel.candles),ind.vwap.col,1.4);
     ctx.restore();
@@ -19966,9 +19723,9 @@ function drawField(){
     if(ind.avgsold&&ind.avgsold.on&&sellP!=null){
       var ay=yOf(sellP);
       if(ay>=-0.5&&ay<=H+0.5){
-        ctx.strokeStyle=ind.avgsold.col||"#f0a13c"; ctx.lineWidth=1; ctx.globalAlpha=0.45; ctx.setLineDash([]);
+        ctx.strokeStyle=ind.avgsold.col||"#f0a13c"; ctx.lineWidth=1.2; ctx.setLineDash([6,4]);
         ctx.beginPath(); ctx.moveTo(0,Math.round(ay)+0.5); ctx.lineTo(fw,Math.round(ay)+0.5); ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha=1;
+        ctx.setLineDash([]);
       }
     }
     ctx.restore();
@@ -20001,7 +19758,7 @@ function drawField(){
       if(preview) ctx.globalAlpha=0.75;
       if(d.type==="hline"){
         var hy=yOf(d.p);
-        seg(0,hy,fw,hy,col,1.4,null);
+        seg(0,hy,fw,hy,col,1.4,preview?[5,4]:null);
         ctx.font='400 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif'; ctx.fillStyle=col;
         ctx.fillText("$"+fmtPrice(d.p),6,hy-4);
       } else if(d.type==="pen"){
@@ -20016,16 +19773,16 @@ function drawField(){
         if(b){
           var ax=X(a.t), ay=yOf(a.p), bx=X(b.t), by=yOf(b.p);
           if(d.type==="trend"){
-            seg(ax,ay,bx,by,col,1.6,null);
+            seg(ax,ay,bx,by,col,1.6,preview?[6,4]:null);
             dot(ax,ay,col); dot(bx,by,col);
           } else if(d.type==="parallel"){
-            seg(ax,ay,bx,by,col,1.5,null);
+            seg(ax,ay,bx,by,col,1.5,preview?[6,4]:null);
             dot(ax,ay,col); dot(bx,by,col);
             if(d.pts.length>=2&&(d.pts.length>2||preview)){
               var cpt=d.pts[2]||d.cur;
               if(cpt){
                 var cx2=X(cpt.t), cy2=yOf(cpt.p);
-                seg(cx2,cy2,cx2+(bx-ax),cy2+(by-ay),col,1.5,null);
+                seg(cx2,cy2,cx2+(bx-ax),cy2+(by-ay),col,1.5,preview?[6,4]:null);
                 dot(cx2,cy2,col);
               }
             }
@@ -20365,20 +20122,37 @@ function drawField(){
 
 
 
-    vis.concat(visTp,visSl).forEach(function(m){
-      m.labelY=Math.max(9,Math.min(H-9,m.ey)); m.labelX=4;
+    vis.concat(visTp,visSl).sort(function(a,b){ return a.ey-b.ey; }).forEach(function(m,i,arr){
+      var cap=H-9;
+      m.labelY=Math.max(9,Math.min(cap,m.ey));
+      if(i>0){
+        var need=18;
+        if(m.labelY<arr[i-1].labelY+need) m.labelY=Math.min(cap,arr[i-1].labelY+need);
+         
+
+        for(var j=i-1;j>=0;j--){
+          var needNext=18;
+          if(arr[j].labelY<=arr[j+1].labelY-needNext) break;
+          arr[j].labelY=Math.max(9,arr[j+1].labelY-needNext);
+        }
+      }
     });
-    var leftFont='400 9.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-    var leftW=null;
     var nAbove=0, nBelow=0, placedOff=[];
     function placeOff(m,price){
       var above=price>zhi;
-      var slot=above?nAbove++:nBelow++;
-      var w=sharedLeftW();
-      var perRow=Math.max(1,Math.floor((fw-4)/(w+4)));
-      var row=Math.floor(slot/perRow), col=slot%perRow;
-      m.labelX=4+col*(w+4);
-      m.labelY=above?9+18*row:(H-9)-18*row;
+      var capOff=H-9;
+      m.labelY=above?9+18*(nAbove++):capOff-18*(nBelow++);
+       
+
+      for(var guard=0;guard<8;guard++){
+        var clash=vis.concat(visTp,visSl,placedOff).some(function(v){
+          var vBot=v.labelY+8, mBot=m.labelY+8;
+          return m.labelY-8<vBot+2&&v.labelY-8<mBot+2;
+        });
+        if(!clash) break;
+        m.labelY+=above?18:-18;
+        if(m.labelY<9||m.labelY>capOff){ m.labelY=Math.max(9,Math.min(capOff,m.labelY)); break; }
+      }
       placedOff.push(m);
     }
     off.forEach(function(m){ placeOff(m,m.ep); });
@@ -20409,6 +20183,8 @@ function drawField(){
       if(ref>=0.01) return v.toFixed(4);
       return fmtPrice(v);
     }
+    var leftFont='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    var leftW=null;
     function sharedLeftW(){
       if(leftW!=null) return leftW;
       ctx.font=leftFont;
@@ -20428,7 +20204,7 @@ function drawField(){
         var t="SL $"+scalePrice(m.sl)+(m.count>1?" ×"+m.count:"")+(m.dir==="short"?"     S":"     L");
         widest=Math.max(widest,ctx.measureText(t).width);
       });
-      leftW=Math.ceil(widest)+6;
+      leftW=Math.ceil(widest)+8;
       if(fw>48) leftW=Math.min(leftW,fw-8);
       return leftW;
     }
@@ -20444,42 +20220,42 @@ function drawField(){
 
       m.labelY=Math.max(9,Math.min(H-9,m.labelY));
       if(panel._leftLabelYs) panel._leftLabelYs.push(m.labelY);
-      if(panel._leftLabelRects) panel._leftLabelRects.push({x:(m.labelX||4),y:m.labelY-7,w:sharedLeftW(),h:14,price:(m.ep!=null?m.ep:(m.tp!=null?m.tp:m.sl))});
+      if(panel._leftLabelRects) panel._leftLabelRects.push({x:4,y:m.labelY-8,w:sharedLeftW(),h:16,price:(m.ep!=null?m.ep:(m.tp!=null?m.tp:m.sl))});
       ctx.font=leftFont;
       var w=sharedLeftW();
       var letter=suffix?suffix.trim():"";
       var tw=ctx.measureText(txt+(letter?"     "+letter:"")).width;
-      var fontPx=9.5;
-      if(tw+6>w&&tw>0){
-        fontPx=Math.max(7,9.5*(w-6)/tw);
+      var fontPx=10.5;
+      if(tw+8>w&&tw>0){
+        fontPx=Math.max(7,10.5*(w-8)/tw);
         ctx.font='400 '+fontPx.toFixed(1)+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
         tw=ctx.measureText(txt+(letter?"     "+letter:"")).width;
       }
       ctx.fillStyle=bg;
       ctx.beginPath();
-      var lx=m.labelX||4; if(ctx.roundRect) ctx.roundRect(lx,m.labelY-7,w,14,4); else ctx.rect(lx,m.labelY-7,w,14);
+      if(ctx.roundRect) ctx.roundRect(4,m.labelY-8,w,16,4); else ctx.rect(4,m.labelY-8,w,16);
       ctx.fill();
       ctx.strokeStyle=border; ctx.lineWidth=1.5; ctx.stroke();
       if(letter){
         ctx.textAlign="left";
         var letterW=ctx.measureText(letter).width;
-        var letterX=lx+w-5-letterW;
+        var letterX=4+w-5-letterW;
         var mainW=ctx.measureText(txt).width;
-        var x0=lx+Math.max(4,(letterX-5-lx-mainW)/2);
+        var x0=4+Math.max(4,(letterX-5-4-mainW)/2);
         ctx.fillStyle=fg;
-        ctx.fillText(txt,x0,m.labelY+3);
+        ctx.fillText(txt,x0,m.labelY+3.5);
         ctx.fillStyle=suffixFg||fg;
         if(suffixBold){
            
 
 
           ctx.font='700 '+fontPx.toFixed(1)+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-          letterX=lx+w-5-ctx.measureText(letter).width;
+          letterX=4+w-5-ctx.measureText(letter).width;
         }
-        ctx.fillText(letter,letterX,m.labelY+3);
+        ctx.fillText(letter,letterX,m.labelY+3.5);
       }else{
         ctx.fillStyle=fg; ctx.textAlign="center";
-        ctx.fillText(txt,lx+w/2,m.labelY+3);
+        ctx.fillText(txt,4+w/2,m.labelY+3.5);
         ctx.textAlign="left";
       }
     }
@@ -20519,10 +20295,10 @@ function drawField(){
 
 
 
-    function slLabel(m,arrow){
+    function slLabel(m){
       var col=slCfg.col||"#b45ae0";
       var isShort=m.dir==="short";
-      var slTxt="SL $"+scalePrice(m.sl)+(m.count>1?" ×"+m.count:"")+(arrow||"");
+      var slTxt="SL $"+scalePrice(m.sl)+(m.count>1?" ×"+m.count:"");
       leftLabel(m,slTxt,"#000000",col,"#ffffff",isShort?"S":"L",isShort?"#ffffff":"#22c55e",!isShort);
     }
     visSl.forEach(function(m){
@@ -20535,11 +20311,9 @@ function drawField(){
 
 
       var col=slCfg.col||"#b45ae0";
-      if(lineClaimed("position",Math.round(m.ey)+0.5)){
-        ctx.strokeStyle=col; ctx.lineWidth=1; ctx.globalAlpha=0.45; ctx.setLineDash([]); ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(0,Math.round(m.ey)+0.5); ctx.lineTo(fw,Math.round(m.ey)+0.5); ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha=1; ctx.lineCap="butt";
-      }
+      ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.setLineDash([2,4]); ctx.lineDashOffset=3; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(0,Math.round(m.ey)+0.5); ctx.lineTo(fw,Math.round(m.ey)+0.5); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset=0; ctx.lineCap="butt";
       slLabel(m);
     });
     visTp.forEach(function(m){
@@ -20550,11 +20324,9 @@ function drawField(){
 
       var isSell=m.dir==="long";
       var col=isSell?(tpCfg.sell||"#b45ae0"):(tpCfg.buy||"#f5b921");
-      if(lineClaimed("position",Math.round(m.ey)+0.5)){
-        ctx.strokeStyle=col; ctx.lineWidth=1; ctx.globalAlpha=0.45; ctx.setLineDash([]); ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(0,Math.round(m.ey)+0.5); ctx.lineTo(fw,Math.round(m.ey)+0.5); ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha=1; ctx.lineCap="butt";
-      }
+      ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.setLineDash([2,4]); ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(0,Math.round(m.ey)+0.5); ctx.lineTo(fw,Math.round(m.ey)+0.5); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineCap="butt";
       tpLabel(m,"");
     });
     vis.forEach(function(m){
@@ -20564,11 +20336,9 @@ function drawField(){
 
 
 
-      if(lineClaimed("position",Math.round(ey)+0.5)){
-        ctx.strokeStyle="#b91c1c"; ctx.lineWidth=1; ctx.globalAlpha=0.45; ctx.setLineDash([]); ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(0,Math.round(ey)+0.5); ctx.lineTo(fw,Math.round(ey)+0.5); ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha=1; ctx.lineCap="butt";
-      }
+      ctx.strokeStyle="#b91c1c"; ctx.lineWidth=1.6; ctx.setLineDash([2,4]); ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(0,Math.round(ey)+0.5); ctx.lineTo(fw,Math.round(ey)+0.5); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineCap="butt";
       avgLabel(m,"");
        
 
@@ -20712,16 +20482,16 @@ function drawField(){
       return {y:r.y+r.h/2,price:r.price};
     });
     var placed=[];
-    var leftFont='400 9.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+    var leftFont='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     buys.forEach(function(price){
       var txt="$"+fmtPrice(price);
       ctx.font=leftFont;
-      var w=Math.max(baseW,Math.ceil(ctx.measureText(txt).width)+6);
+      var w=Math.max(baseW,Math.ceil(ctx.measureText(txt).width)+8);
       if(fw>48) w=Math.min(w,fw-8);
       var tw=ctx.measureText(txt).width;
-      if(tw+6>w&&tw>0){
-        var fontPx=Math.max(7,9.5*(w-6)/tw);
+      if(tw+8>w&&tw>0){
+        var fontPx=Math.max(7,10.5*(w-8)/tw);
         ctx.font='400 '+fontPx.toFixed(1)+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
       }
       var ideal=Math.max(9,Math.min(H-9,yOf(price)));
@@ -20755,14 +20525,14 @@ function drawField(){
       }
       ctx.fillStyle="#000000";
       ctx.beginPath();
-      if(ctx.roundRect) ctx.roundRect(4,labelY-7,w,14,4); else ctx.rect(4,labelY-7,w,14);
+      if(ctx.roundRect) ctx.roundRect(4,labelY-8,w,16,4); else ctx.rect(4,labelY-8,w,16);
       ctx.fill();
       ctx.strokeStyle="#22c55e"; ctx.lineWidth=1.5; ctx.stroke();
       ctx.fillStyle="#ffffff"; ctx.textAlign="center";
-      ctx.fillText(txt,4+w/2,labelY+3);
+      ctx.fillText(txt,4+w/2,labelY+3.5);
       ctx.textAlign="left";
       placed.push({y:labelY,price:price});
-      var rect={x:4,y:labelY-7,w:w,h:14,price:price,txt:txt,side:"buy"};
+      var rect={x:4,y:labelY-8,w:w,h:16,price:price,txt:txt,side:"buy"};
       panel._orderLabelRects.push(rect);
       if(panel._leftLabelYs) panel._leftLabelYs.push(labelY);
       if(panel._leftLabelRects) panel._leftLabelRects.push(rect);
@@ -20799,10 +20569,10 @@ function drawField(){
 
 
       ctx.strokeStyle=side==="buy"?"#22c55e":(side==="sell"?"#f23645":(side==="sl"?"#b45ae0":"#f5b921"));
-      ctx.lineWidth=1;
-      ctx.globalAlpha=0.45;
-      if(ctx.setLineDash) ctx.setLineDash([]);
-      if(lineClaimed("set",lineY)){ ctx.beginPath(); ctx.moveTo(0,lineY); ctx.lineTo(fw,lineY); ctx.stroke(); }
+      ctx.lineWidth=pinned?2:1;
+      ctx.globalAlpha=0.9;
+      if(ctx.setLineDash) ctx.setLineDash(side==="tp1"?[8,4]:(side==="tp3"?[2,4]:[5,4]));
+      ctx.beginPath(); ctx.moveTo(0,lineY); ctx.lineTo(fw,lineY); ctx.stroke();
       ctx.restore();
       if(isTp) tpTags.push({side:side,lineY:lineY,price:price});
     });
@@ -20831,16 +20601,16 @@ function drawField(){
       var txt=t.side.toUpperCase()+" $"+fmtPrice(t.price)
         +(tpPct!=null?" "+bsFmtPct(tpPct):"");
       ctx.save();
-      ctx.font='400 9.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-      var w=Math.ceil(ctx.measureText(txt).width)+8;
+      ctx.font='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+      var w=Math.ceil(ctx.measureText(txt).width)+10;
       var x=Math.max(4,fw-w-4);
       ctx.fillStyle="#000000";
       ctx.beginPath();
-      if(ctx.roundRect) ctx.roundRect(x,t.tagY-7,w,14,4); else ctx.rect(x,t.tagY-7,w,14);
+      if(ctx.roundRect) ctx.roundRect(x,t.tagY-8,w,16,4); else ctx.rect(x,t.tagY-8,w,16);
       ctx.fill();
       ctx.strokeStyle="#f5b921"; ctx.lineWidth=1.5; ctx.stroke();
       ctx.fillStyle="#ffffff"; ctx.textAlign="center";
-      ctx.fillText(txt,x+w/2,t.tagY+3);
+      ctx.fillText(txt,x+w/2,t.tagY+3.5);
       ctx.textAlign="left";
       ctx.restore();
     });
@@ -21146,7 +20916,7 @@ function drawField(){
 
   if(tapY!==null&&tapTagY!==null){
     ctx.save();
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=1; ctx.globalAlpha=0.45; ctx.setLineDash([]);
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=1; ctx.setLineDash([2,3]);
     ctx.beginPath(); ctx.moveTo(0,tapY); ctx.lineTo(fw,tapY); ctx.stroke();
      
 
@@ -21156,7 +20926,11 @@ function drawField(){
         ctx.beginPath(); ctx.moveTo(tapX,0); ctx.lineTo(tapX,H); ctx.stroke();
       }
     }
-    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.setLineDash([]);
+     
+
+
+
     var tapTxt="$"+fmtPrice(panel.tapPrice);
     ctx.font='400 10.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
     var tapW=Math.ceil(ctx.measureText(tapTxt).width)+12;
@@ -21222,7 +20996,7 @@ function drawField(){
     var edgeDrawn=panel._sigEdgeDrawn||[];
     panel._sigChevPriceDrawn=[];
     panel._sigEdgePriceDrawn=[];
-    panel._waveHistoryDrawn=[];
+    if(!drawn.length&&!edgeDrawn.length) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,fw,H); ctx.clip();
     drawn.forEach(function(mk){
       var bx=xC(mk.k), by=yOf(mk.price), chevBottom, chevTop;
@@ -21255,17 +21029,11 @@ function drawField(){
 
 
 
-      var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H,mk.kind,chevTop,mk.waveLabel,mk.waveStartDirection);
+      var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H,mk.kind,chevTop,mk.waveLabel);
       if(pr) panel._sigChevPriceDrawn.push({kind:mk.kind,k:mk.k,candleTs:(cs[mk.k]?cs[mk.k].t:null),price:mk.price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:bx,apexY:chevBottom,peakY:by,chevTop:chevTop,chevBottom:chevBottom,waveLabel:pr.waveLabel,waveX:pr.waveX,waveY:pr.waveY,markerLabel:(mk.markerLabel!=null?mk.markerLabel:null)});
     });
-    waveHistoryPicks(cs).forEach(function(hp){
-      var dup=drawn.some(function(mk){ return mk.k===hp.k&&shortWaveLabel(mk.waveLabel,mk.kind,mk.waveStartDirection)===hp.label; });
-      if(dup) return;
-      if(!(hp.price>=zlo&&hp.price<=zhi)) return;
-      var hx=xC(hp.k), hy=yOf(hp.price);
-      var drawnLabel=drawWaveHistoryLabel(ctx,hx,hy,hp.kind,hp.label,0,fw,H);
-      if(drawnLabel) panel._waveHistoryDrawn.push({kind:hp.kind,label:hp.label,k:hp.k,candleTs:hp.candleTs,price:hp.price,x:drawnLabel.x,y:drawnLabel.y,w:drawnLabel.w,anchorX:hx,anchorY:hy,source:hp.source,state:hp.state,degree:hp.degree,timeframe:hp.timeframe,phase:hp.phase,position:hp.position,nextExpected:hp.nextExpected,invalidation:hp.invalidation});
-    });
+     
+
     ctx.restore();
   })();
    
@@ -21491,12 +21259,12 @@ function drawRsi(){
   function zoneY(v){ return Math.max(0,Math.min(H,yOf(v))); }
   var obTop=zoneY(100), obBot=zoneY(70);
   if(obBot>obTop){
-    ctx.fillStyle="rgba("+sellRgb[0]+","+sellRgb[1]+","+sellRgb[2]+",0.08)";
+    ctx.fillStyle="rgba("+sellRgb[0]+","+sellRgb[1]+","+sellRgb[2]+",0.30)";
     ctx.fillRect(0,obTop,W,obBot-obTop);
   }
   var osTop=zoneY(30), osBot=zoneY(0);
   if(osBot>osTop){
-    ctx.fillStyle="rgba("+buyRgb[0]+","+buyRgb[1]+","+buyRgb[2]+",0.08)";
+    ctx.fillStyle="rgba("+buyRgb[0]+","+buyRgb[1]+","+buyRgb[2]+",0.30)";
     ctx.fillRect(0,osTop,W,osBot-osTop);
   }
    
@@ -21515,11 +21283,11 @@ function drawRsi(){
 
 
   ctx.lineWidth=1; ctx.font="400 10px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  [[70,"rgba(255,255,255,0.28)",false],[50,"rgba(255,255,255,0.28)",false],[30,"rgba(255,255,255,0.28)",false]].forEach(function(gd){
+  [[70,"rgba(255,255,255,0.50)",true],[50,"rgba(255,255,255,0.14)",false],[30,"rgba(255,255,255,0.50)",true]].forEach(function(gd){
     var y=Math.round(yOf(gd[0]))+0.5;
     if(y<0||y>H) return;  
     ctx.strokeStyle=gd[1];
-    ctx.setLineDash([]);
+    if(gd[2]) ctx.setLineDash([4,4]);
     ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); ctx.setLineDash([]);
   });
   ctx.save(); ctx.beginPath(); ctx.rect(dx,0,fw,H); ctx.clip();
@@ -21573,7 +21341,7 @@ function drawRsi(){
     return st;
   }
   ctx.lineJoin="round"; ctx.lineCap="round";
-  var started=false, halo=[[5,0.08],[3,0.14],[2,0.25]];
+  var started=false, halo=[[7,0.10],[4.6,0.16],[2.8,0.30]];
   for(var hi2=0;hi2<halo.length;hi2++){
     ctx.strokeStyle=lineRgba(halo[hi2][1]); ctx.lineWidth=halo[hi2][0];
     started=traceRsi(); ctx.stroke();
@@ -21684,7 +21452,7 @@ function drawRsi(){
 
 
 
-  function drawRsiMark(kind,k,v,price,pickK,waveLabel,markerLabel,waveDirection){
+  function drawRsiMark(kind,k,v,price,pickK,waveLabel,markerLabel){
     var x=xC(k), y=yOf(v);
      
 
@@ -21734,7 +21502,7 @@ function drawRsi(){
 
 
 
-    var pr=drawChevPrice(ctx,x,chevBottom,price,dx,dx+fw,H,kind,chevTop,waveLabel,waveDirection);
+    var pr=drawChevPrice(ctx,x,chevBottom,price,dx,dx+fw,H,kind,chevTop,waveLabel);
     if(pr) (panel._rsiChevPriceDrawn=panel._rsiChevPriceDrawn||[])
       .push({kind:kind,k:k,pickK:(pickK!=null?pickK:k),anchorK:k,candleTs:(cs[k]?cs[k].t:null),price:price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:x,apexY:chevBottom,peakY:y,chevTop:chevTop,chevBottom:chevBottom,waveLabel:pr.waveLabel,waveX:pr.waveX,waveY:pr.waveY,markerLabel:(markerLabel!=null?markerLabel:null)});
   }
@@ -21784,25 +21552,14 @@ function drawRsi(){
       candleTs:(cs[mk.k]?cs[mk.k].t:null),
       rsiAnchorTsMs:(cs[mk.k]?cs[mk.k].t:null),
       markerLabel:(mk.markerLabel!=null?mk.markerLabel:null),
-      waveLabel:shortWaveLabel(mk.waveLabel,mk.kind,mk.waveStartDirection)||shortWaveLabel(mk.markerLabel,mk.kind,mk.waveStartDirection)||shortWaveLabel(mk.wave_label,mk.kind,mk.waveStartDirection),
-      waveStartDirection:(mk.waveStartDirection!=null?mk.waveStartDirection:null),
+      waveLabel:shortWaveLabel(mk.waveLabel,mk.kind)||shortWaveLabel(mk.markerLabel,mk.kind)||shortWaveLabel(mk.wave_label,mk.kind),
       rsiExtreme:(mk.rsiExtreme!=null?mk.rsiExtreme:null),
       rsiExtremeTsMs:(isFinite(rsiTs)&&rsiTs>0)?rsiTs:null,
       current:mk.current,v:v,pickV:v,x:xC(mk.k),y:yOf(v)});
   });
   panel._rsiChevDrawn=drawnRsi;
   panel._rsiChevPriceDrawn=[];
-  drawnRsi.forEach(function(mk){ drawRsiMark(mk.kind,mk.k,mk.v,mk.price,mk.pickK,mk.waveLabel,mk.markerLabel,mk.waveStartDirection); });
-  panel._rsiWaveHistoryDrawn=[];
-  waveHistoryPicks(all).forEach(function(hp){
-    var dup=drawnRsi.some(function(mk){ return mk.k===hp.k&&mk.waveLabel===hp.label; });
-    if(dup) return;
-    var v=rsi[off+hp.k];
-    if(v==null||!isFinite(v)) return;
-    var hx=xC(hp.k), hy=yOf(v);
-    var drawnLabel=drawWaveHistoryLabel(ctx,hx,hy,hp.kind,hp.label,dx,dx+fw,H);
-    if(drawnLabel) panel._rsiWaveHistoryDrawn.push({kind:hp.kind,label:hp.label,k:hp.k,candleTs:hp.candleTs,price:hp.price,rsi:v,x:drawnLabel.x,y:drawnLabel.y,w:drawnLabel.w,anchorX:hx,anchorY:hy,source:hp.source,state:hp.state,degree:hp.degree,timeframe:hp.timeframe,phase:hp.phase,position:hp.position,nextExpected:hp.nextExpected,invalidation:hp.invalidation});
-  });
+  drawnRsi.forEach(function(mk){ drawRsiMark(mk.kind,mk.k,mk.v,mk.price,mk.pickK,mk.waveLabel,mk.markerLabel); });
    
 
   panel._rsiSigEdgePicks=[];
@@ -21856,7 +21613,7 @@ function drawRsi(){
    ["bottom",loK,loV,panel.rsiBuy||"#f5b921","#1a1205",
     (!epTag.top&&!epTag.bottom&&loK===hiK)?16:0]].forEach(function(t){
     var ep=epTag[t[0]];
-    if(ep) return; if(t[1]<0) return;
+    if(!ep&&t[1]<0) return;
     var y=yOf(ep?ep.v:t[2]);
     if(y<0||y>H) return;  
     var m=rsiTagMeasure("$"+fmtPrice(ep?ep.price:cs[t[1]].c));
@@ -21874,10 +21631,10 @@ function drawRsi(){
   var rsiNumRight=rsiTagLeft-10;  
   rsiTags.forEach(function(t){
     var th=15, ty=Math.max(1,Math.min(H-th-1,t.y-th/2+t.dy));
-    ctx.fillStyle=t.col; ctx.globalAlpha=0.85;
+    ctx.fillStyle=t.col;
     ctx.beginPath();
     if(ctx.roundRect) ctx.roundRect(rsiTagLeft,ty,rsiTagW,th,4); else ctx.rect(rsiTagLeft,ty,rsiTagW,th);
-    ctx.fill(); ctx.globalAlpha=1;
+    ctx.fill();
     ctx.font="400 "+t.fs+"px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
     ctx.fillStyle=t.fg; ctx.textAlign="center";
     ctx.fillText(t.txt,rsiTagLeft+rsiTagW/2,ty+th/2+3.5);
@@ -21888,10 +21645,11 @@ function drawRsi(){
 
   ctx.font="400 10px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"; ctx.textAlign="right";
   ctx.fillStyle="#a2a2b8";
-  ctx.shadowColor=panel.chartBg||"#070a16"; ctx.shadowBlur=2;
+  ctx.shadowColor=panel.chartBg||"#070a16"; ctx.shadowBlur=4;
   [70,50,30].forEach(function(lv){
     var y=yOf(lv);
-    if(y<0||y>H) return;
+    if(y<0||y>H) return;  
+    ctx.fillText(String(lv),rsiNumRight,y+3);
     ctx.fillText(String(lv),rsiNumRight,y+3);
   });
   ctx.shadowBlur=0; ctx.textAlign="left";
@@ -22063,14 +21821,14 @@ function paneCtx(cvName,twin){
 }
 function paneLine(P,series,color,width){
   var ctx=P.ctx;
-  ctx.strokeStyle=color; ctx.lineWidth=1.1; ctx.globalAlpha=0.8; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.beginPath();
+  ctx.strokeStyle=color; ctx.lineWidth=width||1.4; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.beginPath();
   var st=false;
   for(var k=0;k<P.nC;k++){
     var v=series[P.off+k]; if(v==null){ st=false; continue; }
     var x=P.xC(k), y=P.yOf(v);
     if(!st){ ctx.moveTo(x,y); st=true; } else ctx.lineTo(x,y);
   }
-  ctx.stroke(); ctx.globalAlpha=1;
+  ctx.stroke();
 }
 function lastVal(series){
   for(var i=series.length-1;i>=0;i--){ if(series[i]!=null) return series[i]; }
@@ -22475,7 +22233,7 @@ function posGlowLine(P,series,color){
     }
   }
   ctx.lineJoin="round"; ctx.lineCap="round";
-  var halo=[[5,0.08],[3,0.14],[2,0.25]];
+  var halo=[[7,0.10],[4.6,0.16],[2.8,0.30]];
   for(var i=0;i<halo.length;i++){
     ctx.strokeStyle=rgba(halo[i][1]); ctx.lineWidth=halo[i][0];
     trace(); ctx.stroke();
@@ -22728,7 +22486,7 @@ function drawIndPanes(){
         }
         P.ctx.restore();
       }
-      var vv=q("volVal"); if(vv){ var _lv=null; for(var _vi=P.cs.length-1;_vi>=0;_vi--){ if(P.cs[_vi].v>0){ _lv=P.cs[_vi].v; break; } } vv.textContent=_lv==null?"—":fmtVol(_lv); }
+      var vv=q("volVal"); if(vv) vv.textContent=fmtVol(P.cs[P.cs.length-1].v||0);
     }
   }
   if(ind.macd.on){
@@ -22770,7 +22528,7 @@ function drawIndPanes(){
       S.ctx.lineWidth=1; S.ctx.font="400 10px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
       [[80],[20]].forEach(function(gd){
         var y=Math.round(S.yOf(gd[0]))+0.5;
-        S.ctx.strokeStyle="rgba(255,255,255,0.28)"; S.ctx.setLineDash([]);
+        S.ctx.strokeStyle="rgba(255,255,255,0.22)"; S.ctx.setLineDash([4,4]);
         S.ctx.beginPath(); S.ctx.moveTo(0,y); S.ctx.lineTo(S.fw,y); S.ctx.stroke(); S.ctx.setLineDash([]);
         S.ctx.fillStyle="#a2a2b8"; S.ctx.fillText(String(gd[0]),S.fw+4,S.yOf(gd[0])+3);
       });
@@ -23830,6 +23588,6 @@ loadMarketData();
   }
 })();
 </script>
-<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=16").catch(function(){}); }</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=14").catch(function(){}); }</script>
 </body>
 </html>
