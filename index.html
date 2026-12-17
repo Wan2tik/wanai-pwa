@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v15-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v16-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17979,19 +17979,35 @@ function signalPanelBases(){
 
 
 
-function shortWaveLabel(raw,kind){
+function shortWaveLabel(raw,kind,direction){
   if(raw==null) return null;
   var k=(kind==null?null:String(kind).trim().toLowerCase());
   if(k!==null&&k!=="top"&&k!=="bottom") return null;
+  var dir=(direction==null?null:String(direction).trim().toLowerCase());
+  if(dir!==null&&dir!=="up"&&dir!=="down") dir=null;
   var t=String(raw).trim().toUpperCase().replace(/\s+/g," ");
   if(!t) return null;
   var sep="(?:\\s*[\\u00B7.\\-|]\\s*|\\s+)";
   var topTail="(?:(?:"+sep+"(?:TOP TOP|NO REVERSE|REVERSE))|\\s+TOP)*$";
   var botTail="(?:(?:"+sep+"(?:BOTTOM BOTTOM|NO REVERSE|REVERSE))|\\s+BOTTOM)*$";
-  /* Wave marked where it STARTS: top of W1/W3/W5 starts
-     W2/W4/A, top of B starts C; bottom of W2/W4 starts
-     W3/W5, bottom of A/C starts B/W1. Wrong-kind none. */
-  var m=null;
+  /* Wave marked where it STARTS, direction-aware.
+     Up: top W2/W4/A/C, bottom W1/W3/W5/B.
+     Down: top W1/W3/W5/B,
+     bottom W2/W4/A/C. Wrong pairing = none. */
+  var m=t.match(new RegExp("^WAVE ([12345ABC])(?: PULLBACK)? DOWN"+sep+"(TOP|BOTTOM)"));
+  if(m){
+    var dk=m[2].toLowerCase();
+    if(k!==null&&k!==dk) return null;
+    var downMap={top:{"1":"W1","2":"W3","3":"W3","4":"W5","5":"W5","A":"B","B":"B","C":"W1"},
+                 bottom:{"1":"W2","2":"W2","3":"W4","4":"W4","5":"A","A":"A","B":"C","C":"C"}};
+    return downMap[dk][m[1]]||null;
+  }
+  if(dir==="down"){
+    if(k==="top"&&/^(W[135]|B)$/.test(t)) return t;
+    if(k==="bottom"&&/^(W[24]|[AC])$/.test(t)) return t;
+    return null;
+  }
+  m=null;
   if(k!=="bottom"){
     m=t.match(new RegExp("^W([135]) TOP"+topTail));
     if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
@@ -18001,6 +18017,8 @@ function shortWaveLabel(raw,kind){
   }
   if(k!=="top"){
     m=t.match(new RegExp("^WAVE ([AC]) BOTTOM"+botTail));
+    if(m) return m[1]==="A"?"B":"W1";
+    m=t.match(new RegExp("^WAVE ([AC]) UP"+sep+"BOTTOM"+botTail));
     if(m) return m[1]==="A"?"B":"W1";
     if(k==="bottom"&&/^(W[135]|B)$/.test(t)) return t;
   }
@@ -18221,8 +18239,9 @@ function pickSignalCandle(cs,m){
 
     rsiAnchorTsMs:cs[pick].t,
     feedRsiAnchorTsMs:(isFinite(Number(m.rsi_anchor_ts_ms))&&Number(m.rsi_anchor_ts_ms)>0)?Number(m.rsi_anchor_ts_ms):null,
-    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
-    waveLabel:shortWaveLabel(m.wave_start_label,kind)||shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
+    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
+    waveLabel:shortWaveLabel(m.wave_start_label,kind,m.wave_start_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_start_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_start_direction),
+    waveStartDirection:(m.wave_start_direction!=null?m.wave_start_direction:null),
     rsiExtreme:(m.rsi_extreme!=null&&isFinite(Number(m.rsi_extreme)))?Number(m.rsi_extreme):null,
     rsiExtremeTsMs:(isFinite(Number(m.rsi_extreme_ts_ms))&&Number(m.rsi_extreme_ts_ms)>0)?Number(m.rsi_extreme_ts_ms):null,
     timeframe:m.timeframe||null,
@@ -18299,8 +18318,9 @@ function markEdge(m,openedUtc){
   var stampedTs=markStampTs(m);
   return {kind:kind,price:price,k:-1,edge:true,current:false,fresh:false,
     ts:ts,labelTs:ts,anchored:false,
-    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null)))),
-    waveLabel:shortWaveLabel(m.wave_start_label,kind)||shortWaveLabel(m.marker_label!=null?m.marker_label:m.markerLabel,kind)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind),
+    markerLabel:(m.marker_label!=null?m.marker_label:(m.markerLabel!=null?m.markerLabel:(m.display_label!=null?m.display_label:(m.wave_label!=null?m.wave_label:(m.waveLabel!=null?m.waveLabel:null))))),
+    waveLabel:shortWaveLabel(m.wave_start_label,kind,m.wave_start_direction)||shortWaveLabel(m.marker_label!=null?m.marker_label:(m.display_label!=null?m.display_label:m.markerLabel),kind,m.wave_start_direction)||shortWaveLabel(m.wave_label!=null?m.wave_label:m.waveLabel,kind,m.wave_start_direction),
+    waveStartDirection:(m.wave_start_direction!=null?m.wave_start_direction:null),
     stampedTs:isFinite(stampedTs)?stampedTs:null,
     key:kind+"|edge|"+price+"|"+ts};
 }
@@ -18633,10 +18653,14 @@ function chevPriceLayout(cx,chevBottom,tw,left,right,paneH,kind,chevTop,waveLabe
   if(y<1) y=1;
   return {x:x,y:y};
 }
-function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH,kind,chevTop,waveLabel){
+function fmtChevPrice(price){
+  if(price>=0.01&&price<1) return price.toFixed(5).replace(/0+$/,"").replace(/\.$/,".0");
+  return fmtPrice(price);
+}
+function drawChevPrice(ctx,cx,chevBottom,price,left,right,paneH,kind,chevTop,waveLabel,waveDirection){
   if(!(price>0)||!isFinite(price)) return null;
-  var txt="$"+fmtPrice(price);
-  var wave=shortWaveLabel(waveLabel,kind);
+  var txt="$"+fmtChevPrice(price);
+  var wave=shortWaveLabel(waveLabel,kind,waveDirection);
   ctx.save();
   ctx.font=CHEV_PRICE_FONT; ctx.textAlign="center"; ctx.textBaseline="top";
   var tw=ctx.measureText(txt).width;
@@ -21032,7 +21056,7 @@ function drawField(){
 
 
 
-      var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H,mk.kind,chevTop,mk.waveLabel);
+      var pr=drawChevPrice(ctx,bx,chevBottom,mk.price,0,fw,H,mk.kind,chevTop,mk.waveLabel,mk.waveStartDirection);
       if(pr) panel._sigChevPriceDrawn.push({kind:mk.kind,k:mk.k,candleTs:(cs[mk.k]?cs[mk.k].t:null),price:mk.price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:bx,apexY:chevBottom,peakY:by,chevTop:chevTop,chevBottom:chevBottom,waveLabel:pr.waveLabel,waveX:pr.waveX,waveY:pr.waveY,markerLabel:(mk.markerLabel!=null?mk.markerLabel:null)});
     });
      
@@ -21455,7 +21479,7 @@ function drawRsi(){
 
 
 
-  function drawRsiMark(kind,k,v,price,pickK,waveLabel,markerLabel){
+  function drawRsiMark(kind,k,v,price,pickK,waveLabel,markerLabel,waveDirection){
     var x=xC(k), y=yOf(v);
      
 
@@ -21505,7 +21529,7 @@ function drawRsi(){
 
 
 
-    var pr=drawChevPrice(ctx,x,chevBottom,price,dx,dx+fw,H,kind,chevTop,waveLabel);
+    var pr=drawChevPrice(ctx,x,chevBottom,price,dx,dx+fw,H,kind,chevTop,waveLabel,waveDirection);
     if(pr) (panel._rsiChevPriceDrawn=panel._rsiChevPriceDrawn||[])
       .push({kind:kind,k:k,pickK:(pickK!=null?pickK:k),anchorK:k,candleTs:(cs[k]?cs[k].t:null),price:price,txt:pr.txt,x:pr.x,y:pr.y,w:pr.w,chevX:x,apexY:chevBottom,peakY:y,chevTop:chevTop,chevBottom:chevBottom,waveLabel:pr.waveLabel,waveX:pr.waveX,waveY:pr.waveY,markerLabel:(markerLabel!=null?markerLabel:null)});
   }
@@ -21555,14 +21579,15 @@ function drawRsi(){
       candleTs:(cs[mk.k]?cs[mk.k].t:null),
       rsiAnchorTsMs:(cs[mk.k]?cs[mk.k].t:null),
       markerLabel:(mk.markerLabel!=null?mk.markerLabel:null),
-      waveLabel:shortWaveLabel(mk.waveLabel,mk.kind)||shortWaveLabel(mk.markerLabel,mk.kind)||shortWaveLabel(mk.wave_label,mk.kind),
+      waveLabel:shortWaveLabel(mk.waveLabel,mk.kind,mk.waveStartDirection)||shortWaveLabel(mk.markerLabel,mk.kind,mk.waveStartDirection)||shortWaveLabel(mk.wave_label,mk.kind,mk.waveStartDirection),
+      waveStartDirection:(mk.waveStartDirection!=null?mk.waveStartDirection:null),
       rsiExtreme:(mk.rsiExtreme!=null?mk.rsiExtreme:null),
       rsiExtremeTsMs:(isFinite(rsiTs)&&rsiTs>0)?rsiTs:null,
       current:mk.current,v:v,pickV:v,x:xC(mk.k),y:yOf(v)});
   });
   panel._rsiChevDrawn=drawnRsi;
   panel._rsiChevPriceDrawn=[];
-  drawnRsi.forEach(function(mk){ drawRsiMark(mk.kind,mk.k,mk.v,mk.price,mk.pickK,mk.waveLabel,mk.markerLabel); });
+  drawnRsi.forEach(function(mk){ drawRsiMark(mk.kind,mk.k,mk.v,mk.price,mk.pickK,mk.waveLabel,mk.markerLabel,mk.waveStartDirection); });
    
 
   panel._rsiSigEdgePicks=[];
@@ -23591,6 +23616,6 @@ loadMarketData();
   }
 })();
 </script>
-<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=15").catch(function(){}); }</script>
+<script>if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js?v=16").catch(function(){}); }</script>
 </body>
 </html>
