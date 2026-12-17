@@ -18511,47 +18511,6 @@ function waveHistoryPicks(cs){
         state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
         phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
         invalidation:meta.invalidation});
-      var conf=m.wave_confirmation||{};
-      var pivots=conf.pivot_sequence&&Array.isArray(conf.pivot_sequence.pivots)
-        ?conf.pivot_sequence.pivots:null;
-      if(!pivots||!seqName[label]) return;
-      var byName={};
-      pivots.forEach(function(pv){ if(pv&&pv.wave!=null) byName[String(pv.wave)]=pv; });
-      var mine=byName[seqName[label]];
-      if(!mine||String(mine.kind||"").toLowerCase()!==kind) return;
-      var myPrice=Number(mine.price), epPrice=Number(m.ep_price), mPrice=Number(m.price);
-      var ref=(isFinite(epPrice)&&epPrice>0)?epPrice:mPrice;
-      if(!(myPrice>0)||!(ref>0)||Math.abs(myPrice-ref)/ref>0.0001) return;
-      var names=["1","2","3","4","5","A","B","C"];
-      var myIdx=names.indexOf(seqName[label]);
-      var prevK=-1, ok=true, prior=[];
-      for(var i=0;i<myIdx;i++){
-        var pv=byName[names[i]];
-        if(!pv){ ok=false; break; }
-        var pk=String(pv.kind||"").toLowerCase(), pp=Number(pv.price);
-        var plabel=(names[i]>="A")?names[i]:("W"+names[i]);
-        if((pk!=="top"&&pk!=="bottom")||!(pp>0)||shortWaveLabel(plabel,pk,null)!==plabel){ ok=false; break; }
-        var found=-1;
-        for(var k2=prevK+1;k2<cs.length;k2++){
-          if(pick&&k2>=pick.k) break;
-          var ext=(pk==="bottom")?cs[k2].l:cs[k2].h;
-          if(isFinite(ext)&&Math.abs(ext-pp)<=Math.max(1e-9,pp*1e-6)){ found=k2; break; }
-        }
-        if(found<0){ ok=false; break; }
-        prevK=found;
-        prior.push({kind:pk,label:plabel,k:found,price:pp,
-          candleTs:(cs[found]?cs[found].t:null),source:"history",
-          state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
-          phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
-          invalidation:meta.invalidation});
-      }
-      if(ok&&prior.length){
-        var pp2={}; prior.forEach(function(x){ pp2[x.label]=x.price; });
-        if(pp2.W3!=null&&pp2.W1!=null&&!(pp2.W3>pp2.W1)) ok=false;
-        if(pp2.W4!=null&&pp2.W1!=null&&!(pp2.W4>pp2.W1)) ok=false;
-        if(pp2.W2!=null&&pp2.W1!=null&&!(pp2.W2<pp2.W1)) ok=false;
-      }
-      if(ok) out=out.concat(prior);
     });
   });
   out.sort(function(a,b){ return (a.k-b.k)||(order[a.label]-order[b.label]); });
