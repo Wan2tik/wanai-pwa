@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v21-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v22-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18441,9 +18441,10 @@ if(typeof window!=="undefined") window.__wanSignalCurrentMarkers=signalCurrentMa
 
 function waveHistoryStateOk(m){
   var conf=m&&m.wave_confirmation;
+  if(!conf) return false;
   if(conf){
     var st=String(conf.state||"").toLowerCase();
-    if(st&&st!=="confirmed"&&st!=="probable") return false;
+    if(st!=="confirmed"&&st!=="probable") return false;
     if(conf.legs&&conf.legs.wave_rules===false) return false;
     if(Array.isArray(conf.rules)&&conf.rules.some(function(r){ return r&&String(r.status||"").toLowerCase()==="fail"; })) return false;
     if(conf.invalidated===true||conf.rule_failed===true||conf.hard_rule_failed===true) return false;
@@ -18514,7 +18515,7 @@ function waveHistoryPicks(cs){
       var prevK=-1, ok=true, prior=[];
       for(var i=0;i<myIdx;i++){
         var pv=byName[names[i]];
-        if(!pv) continue;
+        if(!pv){ ok=false; break; }
         var pk=String(pv.kind||"").toLowerCase(), pp=Number(pv.price);
         var plabel=(names[i]>="A")?names[i]:("W"+names[i]);
         if((pk!=="top"&&pk!=="bottom")||!(pp>0)||shortWaveLabel(plabel,pk,null)!==plabel){ ok=false; break; }
@@ -18524,13 +18525,19 @@ function waveHistoryPicks(cs){
           var ext=(pk==="bottom")?cs[k2].l:cs[k2].h;
           if(isFinite(ext)&&Math.abs(ext-pp)<=Math.max(1e-9,pp*1e-6)){ found=k2; break; }
         }
-        if(found<0) continue;
+        if(found<0){ ok=false; break; }
         prevK=found;
         prior.push({kind:pk,label:plabel,k:found,price:pp,
           candleTs:(cs[found]?cs[found].t:null),source:"pivot_sequence",
           state:meta.state,degree:meta.degree,timeframe:meta.timeframe,
           phase:meta.phase,position:meta.position,nextExpected:meta.nextExpected,
           invalidation:meta.invalidation});
+      }
+      if(ok&&prior.length){
+        var pp2={}; prior.forEach(function(x){ pp2[x.label]=x.price; });
+        if(pp2.W3!=null&&pp2.W1!=null&&!(pp2.W3>pp2.W1)) ok=false;
+        if(pp2.W4!=null&&pp2.W1!=null&&!(pp2.W4>pp2.W1)) ok=false;
+        if(pp2.W2!=null&&pp2.W1!=null&&!(pp2.W2<pp2.W1)) ok=false;
       }
       if(ok) out=out.concat(prior);
     });
