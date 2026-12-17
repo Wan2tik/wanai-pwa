@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#000000" />
-<meta name="wan-build" content="wanai-public-v18-2026-12-16" />
+<meta name="wan-build" content="wanai-public-v19-2026-12-16" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17990,21 +17990,27 @@ function shortWaveLabel(raw,kind,direction){
   var sep="(?:\\s*[\\u00B7.\\-|]\\s*|\\s+)";
   var topTail="(?:(?:"+sep+"(?:TOP TOP|NO REVERSE|REVERSE))|\\s+TOP)*$";
   var botTail="(?:(?:"+sep+"(?:BOTTOM BOTTOM|NO REVERSE|REVERSE))|\\s+BOTTOM)*$";
-  /* Wave marked where it STARTS, direction-aware.
-     Up: top W2/W4/A/C, bottom W1/W3/W5/B.
-     Down: top W1/W3/W5/B,
-     bottom W2/W4/A/C. Wrong pairing = none. */
+  /* Wave marked where it STARTS, trend-aware:
+     uptrend W1-W5 (top W2/W4, bottom W1/W3/W5),
+     downtrend A-E (top A/C/E, bottom B/D).
+     Wrong pairing = none. */
   var m=t.match(new RegExp("^WAVE ([12345ABC])(?: PULLBACK)? DOWN"+sep+"(TOP|BOTTOM)"));
   if(m){
     var dk=m[2].toLowerCase();
     if(k!==null&&k!==dk) return null;
-    var downMap={top:{"1":"W1","2":"W3","3":"W3","4":"W5","5":"W5","A":"B","B":"B","C":"W1"},
-                 bottom:{"1":"W2","2":"W2","3":"W4","4":"W4","5":"A","A":"A","B":"C","C":"C"}};
+    var downMap={top:{"1":"A","2":"C","3":"C","4":"E","5":"E","A":"W2","B":"W2","C":"A"},
+                 bottom:{"1":"B","2":"B","3":"D","4":"D","5":"W1","A":"W1","B":"W3","C":"W3"}};
     return downMap[dk][m[1]]||null;
   }
   if(dir==="down"){
-    if(k==="top"&&/^(W[135]|B)$/.test(t)) return t;
-    if(k==="bottom"&&/^(W[24]|[AC])$/.test(t)) return t;
+    if(k==="top"){
+      if(/^[ACE]$/.test(t)) return t;
+      return {"W1":"A","W3":"C","W5":"E","B":"W2"}[t]||null;
+    }
+    if(k==="bottom"){
+      if(/^[BD]$/.test(t)) return t;
+      return {"W2":"B","W4":"D","A":"W1","C":"W3"}[t]||null;
+    }
     return null;
   }
   m=null;
@@ -18013,14 +18019,14 @@ function shortWaveLabel(raw,kind,direction){
     if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
     m=t.match(new RegExp("^WAVE ([135]) UP"+sep+"TOP"+topTail));
     if(m) return {"1":"W2","3":"W4","5":"A"}[m[1]];
-    if(k==="top"&&/^(W[24]|[AC])$/.test(t)) return t;
+    if(k==="top"&&/^(W[24]|[ACE])$/.test(t)) return t;
   }
   if(k!=="top"){
     m=t.match(new RegExp("^WAVE ([AC]) BOTTOM"+botTail));
     if(m) return m[1]==="A"?"B":"W1";
     m=t.match(new RegExp("^WAVE ([AC]) UP"+sep+"BOTTOM"+botTail));
     if(m) return m[1]==="A"?"B":"W1";
-    if(k==="bottom"&&/^(W[135]|B)$/.test(t)) return t;
+    if(k==="bottom"&&/^(W[135]|[BD])$/.test(t)) return t;
   }
   return null;
 }
